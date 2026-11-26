@@ -4,10 +4,11 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 MODEL_DIR="$SCRIPT_DIR"
 HOST="127.0.0.1"
-PORT="8085"
-PID_FILE="$SCRIPT_DIR/.qwen3.5-9b-server.pid"
-LOG_FILE="$SCRIPT_DIR/qwen3.5-9b-server.log"
+PORT="8086"
+PID_FILE="$SCRIPT_DIR/.qwen3.6-35b-a3b-server.pid"
+LOG_FILE="$SCRIPT_DIR/qwen3.6-35b-a3b-server.log"
 EXPECTED_CONTEXT_LENGTH="${EXPECTED_CONTEXT_LENGTH:-262144}"
+MODEL_REPO="mlx-community/Qwen3.6-35B-A3B-4bit-DWQ"
 
 PYTHON_CANDIDATES=(
   "${PYTHON_BIN:-}"
@@ -48,21 +49,21 @@ fi
 
 if [[ ! -f "$MODEL_DIR/config.json" ]]; then
   echo "Model files are missing from $MODEL_DIR." >&2
-  echo "Download the MLX model snapshot first for mlx-community/Qwen3.5-9B-MLX-4bit." >&2
+  echo "Download the MLX model snapshot first for $MODEL_REPO." >&2
   exit 1
 fi
 
 if [[ -f "$PID_FILE" ]]; then
   existing_pid="$(cat "$PID_FILE" 2>/dev/null || true)"
   if [[ -n "${existing_pid:-}" ]] && kill -0 "$existing_pid" 2>/dev/null; then
-    echo "qwen3.5-9b server is already running (PID $existing_pid)"
+    echo "qwen3.6-35b-a3b server is already running (PID $existing_pid)"
     exit 0
   fi
   rm -f "$PID_FILE"
 fi
 
 {
-  echo "Starting qwen3.5-9b MLX server with:"
+  echo "Starting qwen3.6-35b-a3b MLX server with:"
   echo "  model dir:  $MODEL_DIR"
   echo "  python:     $PYTHON_BIN"
   echo "  host:       $HOST"
@@ -71,23 +72,33 @@ fi
   echo "  log:        $LOG_FILE"
 } | tee -a "$LOG_FILE"
 
-nohup "$PYTHON_BIN" -m mlx_lm.server \
-  --model "$MODEL_DIR" \
-  --host "$HOST" \
-  --port "$PORT" \
-  >"$LOG_FILE" 2>&1 &
+server_pid="$($PYTHON_BIN - "$PYTHON_BIN" "$MODEL_DIR" "$HOST" "$PORT" "$LOG_FILE" <<'PY'
+import subprocess
+import sys
 
-server_pid="$!"
+python_bin, model_dir, host, port, log_file = sys.argv[1:]
+with open(log_file, "ab", buffering=0) as log:
+    proc = subprocess.Popen(
+        [python_bin, "-m", "mlx_lm", "server", "--model", model_dir, "--host", host, "--port", port],
+        stdin=subprocess.DEVNULL,
+        stdout=log,
+        stderr=subprocess.STDOUT,
+        close_fds=True,
+        start_new_session=True,
+    )
+print(proc.pid)
+PY
+)"
 echo "$server_pid" > "$PID_FILE"
 
-for _ in {1..30}; do
+for _ in {1..45}; do
   if curl -sf "http://$HOST:$PORT/v1/models" >/dev/null 2>&1; then
-    echo "Started qwen3.5-9b server on http://$HOST:$PORT (PID $server_pid)"
+    echo "Started qwen3.6-35b-a3b server on http://$HOST:$PORT (PID $server_pid)"
     exit 0
   fi
 
   if ! kill -0 "$server_pid" 2>/dev/null; then
-    echo "qwen3.5-9b server exited early. See $LOG_FILE" >&2
+    echo "qwen3.6-35b-a3b server exited early. See $LOG_FILE" >&2
     rm -f "$PID_FILE"
     exit 1
   fi
@@ -95,5 +106,5 @@ for _ in {1..30}; do
   sleep 1
 done
 
-echo "qwen3.5-9b server is still starting. Check $LOG_FILE" >&2
+echo "qwen3.6-35b-a3b server is still starting. Check $LOG_FILE" >&2
 exit 0

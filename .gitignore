@@ -4,30 +4,56 @@
 **/*.pid
 **/.DS_Store
 
-# Ignore model payloads and generated model metadata
+# Ignore model weights, including additional common checkpoint formats
 **/*.gguf
 **/*.safetensors
-**/*.safetensors.index.json
-**/config.json
-**/tokenizer.json
-**/tokenizer_config.json
-**/generation_config.json
-**/processor_config.json
-**/chat_template.jinja
-**/preprocessor_config.json
-**/video_preprocessor_config.json
-**/model.safetensors
-**/model-*.safetensors
-**/merges.txt
-**/vocab.json
-**/LICENSE
-**/README.md
-**/.gitattributes
-**/.gitignore
+/mlx/**/*.bin
+/mlx/**/*.pt
+/mlx/**/*.pth
+/mlx/**/*.ckpt
+/mlx/**/*.onnx
+/gguf/**/*.bin
+/gguf/**/*.pt
+/gguf/**/*.pth
+/gguf/**/*.ckpt
+/gguf/**/*.onnx
 
-# Keep the repo's docs and scripts trackable
-!/README.md
-!/AGENTS.md
-!Get Started.md
-!**/start.sh
-!**/stop.sh
+# Ignore downloaded model metadata, without hiding project supporting files
+/mlx/**/*.safetensors.index.json
+/mlx/**/config.json
+/mlx/**/tokenizer.json
+/mlx/**/tokenizer_config.json
+/mlx/**/generation_config.json
+/mlx/**/processor_config.json
+/mlx/**/chat_template.jinja
+/mlx/**/preprocessor_config.json
+/mlx/**/video_preprocessor_config.json
+/mlx/**/abliteration-manifest.json
+/mlx/**/artifact-manifest.json
+/mlx/**/release-manifest.json
+/mlx/**/validation-summary.json
+/mlx/**/merges.txt
+/mlx/**/vocab.json
+/mlx/**/LICENSE
+/mlx/**/README.md
+/mlx/**/.gitattributes
+/mlx/**/.gitignore
+/gguf/**/*.safetensors.index.json
+/gguf/**/config.json
+/gguf/**/tokenizer.json
+/gguf/**/tokenizer_config.json
+/gguf/**/generation_config.json
+/gguf/**/processor_config.json
+/gguf/**/chat_template.jinja
+/gguf/**/preprocessor_config.json
+/gguf/**/video_preprocessor_config.json
+/gguf/**/abliteration-manifest.json
+/gguf/**/artifact-manifest.json
+/gguf/**/release-manifest.json
+/gguf/**/validation-summary.json
+/gguf/**/merges.txt
+/gguf/**/vocab.json
+/gguf/**/LICENSE
+/gguf/**/README.md
+/gguf/**/.gitattributes
+/gguf/**/.gitignore

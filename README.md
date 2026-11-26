@@ -8,8 +8,11 @@ When I say a model is “running,” I mean the local server process serving tha
 
 - `mlx/` for MLX-served models
 - `gguf/` for GGUF models used with `llama.cpp`
-- Gemma 4 can be tested in both families: MLX for the experimental E4B-it and 26B-A4B 4bit builds, GGUF for the llama.cpp builds
+- Gemma 4 can be tested in both families: MLX for the experimental E4B-it, 12B-it MLX-VLM, and 26B-A4B 4bit builds, GGUF for the llama.cpp builds
 - Qwen 3.5 currently has MLX folders for both `0.8B` and `9B`
+- Qwen 3.5 9B also has a GGUF vision server on localhost port 18473
+- Qwen 3.6 currently has MLX folders for `35B-A3B-4bit-DWQ`, `35B-A3B-UD-Q3_K_XL`, and `35B-A3B-UD-Q4_K_XL`
+- Qwen 3.8 currently has an MLX-VLM folder for the 27B Abliterated 4bit variant
 - each model lives in its own subfolder
 - each model folder uses the same script names:
   - `start.sh`
@@ -28,6 +31,15 @@ When I say a model is “running,” I mean the local server process serving tha
 4. Run that folder’s `start.sh`.
 
 ## Download commands
+
+### Qwen 3.5 9B vision GGUF
+
+```bash
+hf download unsloth/Qwen3.5-9B-GGUF Qwen3.5-9B-Q4_K_M.gguf mmproj-F16.gguf \
+  --local-dir ~/Models/gguf/qwen3.5/Qwen3.5-9B-Q4_K_M
+```
+
+Run `start.sh` in that folder to start the server and `stop.sh` to stop it. The separate projector enables image input. The server uses an 8192-token context and is not started automatically.
 
 ### Qwen 3.5 0.8B
 
@@ -57,6 +69,81 @@ PY
 ```
 
 Hermes should point its model name at the exact local path returned by the server, or a stable served id if the MLX server exposes one.
+
+### Qwen 3.6 35B A3B MLX 4bit DWQ
+
+Download into:
+`~/Models/mlx/qwen3.6/Qwen3.6-35B-A3B-4bit-DWQ/`
+
+Example:
+```bash
+python3 - <<'PY'
+from huggingface_hub import snapshot_download
+snapshot_download(
+    repo_id="mlx-community/Qwen3.6-35B-A3B-4bit-DWQ",
+    local_dir="/Users/michaeldanko/Models/mlx/qwen3.6/Qwen3.6-35B-A3B-4bit-DWQ",
+    local_dir_use_symlinks=False,
+)
+PY
+```
+
+### Qwen 3.6 35B A3B UD-Q3_K_XL MLX
+
+Download into:
+`~/Models/mlx/qwen3.6/Qwen3.6-35B-A3B-UD-Q3_K_XL-mlx/`
+
+Example:
+```bash
+python3 - <<'PY'
+from huggingface_hub import snapshot_download
+snapshot_download(
+    repo_id="Brooooooklyn/Qwen3.6-35B-A3B-UD-Q3_K_XL-mlx",
+    local_dir="/Users/michaeldanko/Models/mlx/qwen3.6/Qwen3.6-35B-A3B-UD-Q3_K_XL-mlx",
+    local_dir_use_symlinks=False,
+)
+PY
+```
+
+### Qwen 3.6 35B A3B UD-Q4_K_XL MLX
+
+Download into:
+`~/Models/mlx/qwen3.6/Qwen3.6-35B-A3B-UD-Q4_K_XL-mlx/`
+
+Example:
+```bash
+python3 - <<'PY'
+from huggingface_hub import snapshot_download
+snapshot_download(
+    repo_id="Brooooooklyn/Qwen3.6-35B-A3B-UD-Q4_K_XL-mlx",
+    local_dir="/Users/michaeldanko/Models/mlx/qwen3.6/Qwen3.6-35B-A3B-UD-Q4_K_XL-mlx",
+    local_dir_use_symlinks=False,
+)
+PY
+```
+
+Hermes should point its model name at the exact local path returned by the server, or a stable served id if the MLX server exposes one.
+
+### Qwen 3.8 27B Abliterated MLX 4bit
+
+Download into:
+`~/Models/mlx/qwen3.8/Qwen3.8-27B-Abliterated-MLX/`
+
+The repository stores the selected variant in the `4bit/` subfolder. The model is multimodal and uses MLX-VLM:
+
+```bash
+python3 - <<'PY'
+from huggingface_hub import snapshot_download
+snapshot_download(
+    repo_id="PocketAiHub/Qwen3.8-27B-Abliterated-MLX",
+    allow_patterns=["4bit/*"],
+    local_dir="/Users/michaeldanko/Models/mlx/qwen3.8/Qwen3.8-27B-Abliterated-MLX",
+    max_workers=4,
+)
+PY
+```
+
+Start its OpenAI-compatible MLX-VLM server with:
+`~/Models/mlx/qwen3.8/Qwen3.8-27B-Abliterated-MLX/start.sh`
 
 ### Gemma 4 E4B MLX
 
@@ -94,6 +181,25 @@ snapshot_download(
 )
 PY
 ```
+
+### Gemma 4 12B-it 4-bit MLX-VLM
+
+Model directory:
+`~/Models/mlx/gemma4/gemma-4-12B-it-4bit/`
+
+Start its OpenAI-compatible MLX-VLM server on port 8090 with a 16K KV-cache limit:
+
+```bash
+~/Models/mlx/gemma4/gemma-4-12B-it-4bit/start.sh
+```
+
+Stop it with:
+
+```bash
+~/Models/mlx/gemma4/gemma-4-12B-it-4bit/stop.sh
+```
+
+Hermes profile `cove-mail-gemma` uses the exact local model path and `http://127.0.0.1:8090/v1`.
 
 ### Gemma 4 E4B GGUF
 

@@ -30,8 +30,11 @@ This repository is a git-backed home for local model servers, helper scripts, an
 - `mlx/` for MLX-served models
 - `gguf/` for GGUF models served with `llama.cpp`
 - If we add another runtime family later, add it here and update the status and stop scripts to include it.
-- Gemma 4 has MLX experiment paths for E4B-it and 26B-A4B plus GGUF paths.
+- Gemma 4 has MLX experiment paths for E4B-it, 12B-it MLX-VLM, and 26B-A4B plus GGUF paths.
 - Qwen 3.5 now has separate MLX folders for `Qwen3.5-0.8B` and `Qwen3.5-9B`.
+- Qwen 3.5 9B vision also has a GGUF folder with its separate vision projector.
+- Qwen 3.6 now has MLX folders for `Qwen3.6-35B-A3B-4bit-DWQ`, `Qwen3.6-35B-A3B-UD-Q3_K_XL-mlx`, and `Qwen3.6-35B-A3B-UD-Q4_K_XL-mlx`.
+- Qwen 3.8 has an MLX-VLM folder for `Qwen3.8-27B-Abliterated-MLX`; its selected 4bit payload is under the model folder's `4bit/` subfolder.
 
 ## Required updates when model layout changes
 
@@ -51,10 +54,16 @@ This applies to the existing `mlx/` and `gguf/` families, and to any future fami
 Current examples:
 - `~/Models/mlx/qwen3.5/Qwen3.5-0.8B/`
 - `~/Models/mlx/qwen3.5/Qwen3.5-9B/`
+- `~/Models/mlx/qwen3.6/Qwen3.6-35B-A3B-4bit-DWQ/`
+- `~/Models/mlx/qwen3.6/Qwen3.6-35B-A3B-UD-Q3_K_XL-mlx/`
+- `~/Models/mlx/qwen3.6/Qwen3.6-35B-A3B-UD-Q4_K_XL-mlx/`
+- `~/Models/mlx/qwen3.8/Qwen3.8-27B-Abliterated-MLX/`
 - `~/Models/mlx/gemma4/gemma-4-e4b-it-4bit/`
 - `~/Models/mlx/gemma4/gemma-4-26b-a4b-it-4bit/`
+- `~/Models/mlx/gemma4/gemma-4-12B-it-4bit/`
 - `~/Models/gguf/gemma4/gemma-4-e4b-it-Q4_K_M/`
 - `~/Models/gguf/gemma4/gemma-4-26B-A4B-it-Q4_K_M/`
+- `~/Models/gguf/qwen3.5/Qwen3.5-9B-Q4_K_M/`
 
 ## Repo files that should remain tracked
 

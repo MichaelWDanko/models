@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Local Model Harness</title>
+  <style>
+    :root { color-scheme: light dark; font: 15px/1.45 system-ui, sans-serif; }
+    body { margin: 0; background: Canvas; color: CanvasText; }
+    main { max-width: 920px; margin: 0 auto; padding: 24px 16px 48px; }
+    h1 { margin: 0 0 4px; font-size: 22px; }
+    .subtle { color: GrayText; margin: 0 0 20px; }
+    .toolbar { display: flex; gap: 10px; align-items: center; margin-bottom: 16px; }
+    select, textarea, input, button { font: inherit; }
+    select, input, textarea { border: 1px solid color-mix(in srgb, CanvasText 25%, transparent); border-radius: 8px; padding: 8px; background: Canvas; color: CanvasText; }
+    select { min-width: 280px; }
+    #chat { display: flex; flex-direction: column; gap: 12px; min-height: 280px; }
+    .message { white-space: pre-wrap; padding: 12px 14px; border-radius: 12px; max-width: 85%; overflow-wrap: anywhere; }
+    .user { align-self: flex-end; background: Highlight; color: HighlightText; }
+    .assistant { align-self: flex-start; background: color-mix(in srgb, CanvasText 10%, Canvas); }
+    .composer { display: grid; grid-template-columns: 1fr auto; gap: 10px; margin-top: 18px; }
+    textarea { min-height: 80px; resize: vertical; }
+    .controls { display: flex; gap: 10px; align-items: center; margin-top: 10px; }
+    button { border: 0; border-radius: 8px; padding: 9px 14px; background: ButtonFace; color: ButtonText; cursor: pointer; }
+    button:disabled { opacity: .55; cursor: default; }
+    .status { color: GrayText; font-size: 13px; }
+    .error { color: #d33; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Local Model Harness</h1>
+  <p class="subtle">A small browser client for an OpenAI-compatible local server.</p>
+  <div class="toolbar">
+    <label for="model">Model</label>
+    <select id="model"></select>
+    <button id="refresh" type="button">Refresh</button>
+  </div>
+  <div id="chat"></div>
+  <form id="composer">
+    <div>
+      <textarea id="prompt" placeholder="Send a message…" autofocus></textarea>
+      <div class="controls">
+        <input id="image" type="file" accept="image/*">
+        <span id="status" class="status"></span>
+      </div>
+    </div>
+    <button id="send" type="submit">Send</button>
+  </form>
+</main>
+<script>
+  const modelSelect = document.querySelector('#model');
+  const chat = document.querySelector('#chat');
+  const prompt = document.querySelector('#prompt');
+  const image = document.querySelector('#image');
+  const status = document.querySelector('#status');
+  const send = document.querySelector('#send');
+  const messages = [];
+
+  function setStatus(text, error = false) {
+    status.textContent = text;
+    status.className = error ? 'status error' : 'status';
+  }
+
+  function messageText(content) {
+    if (typeof content === 'string') return content;
+    if (Array.isArray(content)) {
+      return content.filter(item => item.type === 'text').map(item => item.text).join('\n');
+    }
+    return JSON.stringify(content, null, 2);
+  }
+
+  function render() {
+    chat.replaceChildren();
+    for (const message of messages) {
+      const element = document.createElement('div');
+      element.className = `message ${message.role}`;
+      element.textContent = messageText(message.content);
+      chat.append(element);
+    }
+    window.scrollTo(0, document.body.scrollHeight);
+  }
+
+  async function loadModels() {
+    setStatus('Loading models…');
+    try {
+      const response = await fetch('/api/models');
+      const data = await response.json();
+      if (!response.ok) throw new Error(data?.error?.message || 'Model server error');
+      const models = data.data || [];
+      modelSelect.replaceChildren();
+      for (const model of models) {
+        const option = document.createElement('option');
+        option.value = model.id;
+        option.textContent = model.id;
+        modelSelect.append(option);
+      }
+      setStatus(models.length ? `${models.length} model(s) available` : 'No models reported');
+    } catch (error) {
+      setStatus(error.message, true);
+    }
+  }
+
+  function readImage(file) {
+    return new Promise((resolve, reject) => {
+      if (!file) return resolve(null);
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  document.querySelector('#refresh').addEventListener('click', loadModels);
+  document.querySelector('#composer').addEventListener('submit', async event => {
+    event.preventDefault();
+    const text = prompt.value.trim();
+    const dataUrl = await readImage(image.files[0]);
+    if (!text && !dataUrl) return;
+
+    const content = dataUrl
+      ? [{ type: 'text', text }, { type: 'image_url', image_url: { url: dataUrl } }]
+      : text;
+    messages.push({ role: 'user', content });
+    render();
+    prompt.value = '';
+    image.value = '';
+    send.disabled = true;
+    setStatus('Generating…');
+
+    try {
+      const response = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ model: modelSelect.value, messages, temperature: 0.7 })
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data?.error?.message || 'Chat request failed');
+      messages.push({ role: 'assistant', content: data?.choices?.[0]?.message?.content ?? data });
+      render();
+      setStatus('Ready');
+    } catch (error) {
+      messages.push({ role: 'assistant', content: `Error: ${error.message}` });
+      render();
+      setStatus(error.message, true);
+    } finally {
+      send.disabled = false;
+      prompt.focus();
+    }
+  });
+
+  loadModels();
+</script>
+</body>
+</html>
