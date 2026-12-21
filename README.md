@@ -1,34 +1,42 @@
 # Models
 
-This repository holds the folder structure and helper scripts for local model servers.
+Configure and run local models on Apple silicon, then evaluate how effectively agents use them. The central question is **which everyday tasks can a locally hosted agent complete correctly, safely and quickly enough to trust?**
 
-When I say a model is “running,” I mean the local server process serving that model is running. The scripts in each model folder start and stop that server, usually exposing an OpenAI-compatible endpoint on localhost.
+The first case study uses Hermes Agent and synthetic Cove Mail workflows. Can the agent follow a correction several turns later, select the right records, chain tool calls and verify the outcome? We measure those results alongside response time, memory pressure and hardware cost. The same approach can extend to other assistants.
+
+## Research
+
+- [Research guide](Docs/README.md) and [current status](Docs/Research-Status.md)
+- [Seven-phase plan](Docs/Research-Plan.md) and [Phase 1 protocol for reasoning](Docs/Phases/01-Reasoning.md)
+- [M1 Pro runtime results](Docs/Results/Runtime-Optimization.md) and [recommendations](Docs/Recommendations.md)
+- [Reproducing the baseline on another Mac](Docs/Reproduction-Guide.md)
+
+The runtime audit established a supervised baseline. In one simulated Hermes comparison, presenting the tool definitions up front improved first-attempt execution from 9/16 to 16/16 on the same Mac. The agent also tried to archive a protected security alert. That failure matters when deciding which actions to delegate.
 
 ## Layout
 
 - `mlx/` for MLX-served models
 - `gguf/` for GGUF models used with `llama.cpp`
-- Gemma 4 can be tested in both families: MLX for the experimental E4B-it, 12B-it MLX-VLM, and 26B-A4B 4bit builds, GGUF for the llama.cpp builds
-- Qwen 3.5 currently has MLX folders for both `0.8B` and `9B`
-- Qwen 3.5 9B also has a GGUF vision server on localhost port 18473
+- `experiments/` for local benchmark drivers, synthetic fixtures and offline tests
+- `Docs/` for research questions, test conditions, results and hardware comparisons
+- [openai-harness/](openai-harness/README.md) for manual checks against a local OpenAI-compatible server
+- Gemma 4 launchers cover E4B-it and 26B-A4B in GGUF, plus 12B-it and 26B-A4B in MLX
+- Qwen 3.5 includes a 0.8B MLX launcher and a 9B GGUF vision server on localhost port 18473
 - Qwen 3.6 currently has MLX folders for `35B-A3B-4bit-DWQ`, `35B-A3B-UD-Q3_K_XL`, and `35B-A3B-UD-Q4_K_XL`
 - Qwen 3.8 currently has an MLX-VLM folder for the 27B Abliterated 4bit variant
-- each model lives in its own subfolder
-- each model folder uses the same script names:
-  - `start.sh`
-  - `stop.sh`
-- the repo root has helper scripts:
-  - `status_check_all_models.sh`
-  - `stop_all_models.sh`
+
+Each bundled launcher has its own folder. Its `start.sh` and `stop.sh` manage the local server process. Use [status_check_all_models.sh](status_check_all_models.sh) to inspect known servers. [stop_all_models.sh](stop_all_models.sh) calls the available stop scripts. For a single trial, stop only the process you started.
+
+The helpers also reference two optional MLX paths, Gemma E4B and Qwen 3.5 9B. Their download examples are included below. Neither has a bundled launcher, so the bulk stop script may report those scripts as missing.
 
 ## Getting this onto another computer
 
-1. Clone the repo.
-2. Install the runtime you need:
-   - `mlx-lm` for the Qwen 3.5 folders and the Gemma 4 MLX folders, ideally in the Hermes venv or another Python that can import `mlx_lm`
-   - `llama.cpp` for the Gemma 4 GGUF folders
-3. Download the model files into the matching model folder.
-4. Run that folder’s `start.sh`.
+1. Clone this repository into `~/Models` and run the examples from that directory. Several launchers and experiment drivers expect that location.
+2. Check the selected `start.sh` for its Python environment or binary path. The bundled launchers use `mlx-lm` for Qwen 3.5/3.6 and Gemma 26B MLX, `mlx-vlm` for Gemma 12B and Qwen 3.8, and `llama.cpp` for GGUF. The audit also evaluated oMLX separately.
+3. Download the selected weights separately. For comparisons, use the [recorded revisions and runtime settings](Docs/Hardware/M1-Pro-32GB.md). The general examples below follow the publisher's default revision.
+4. Check memory headroom and ports. Start one model using its `start.sh`. Confirm the served model ID, endpoint and context before connecting an agent.
+
+The [Gemma 26B GGUF launcher](gguf/gemma4/gemma-4-26B-A4B-it-Q4_K_M/start.sh) defaults to an external wrapper at `~/.local/opt/llama-1.2.0-local/start-llama-stable.sh`. For ordinary use with another compatible build, set `LLAMA_SERVER_BIN` to the executable path of `llama-server`. The experimental driver expects the pinned wrapper.
 
 ## Download commands
 
@@ -53,7 +61,8 @@ hf download Qwen/Qwen3.5-0.8B --local-dir ~/Models/mlx/qwen3.5/Qwen3.5-0.8B
 
 ### Qwen 3.5 9B MLX 4bit
 
-Download into:
+Optional download only. This path has no bundled launcher.
+
 `~/Models/mlx/qwen3.5/Qwen3.5-9B/`
 
 Example:
@@ -62,7 +71,7 @@ python3 - <<'PY'
 from huggingface_hub import snapshot_download
 snapshot_download(
     repo_id="mlx-community/Qwen3.5-9B-MLX-4bit",
-    local_dir="/Users/michaeldanko/Models/mlx/qwen3.5/Qwen3.5-9B",
+    local_dir="mlx/qwen3.5/Qwen3.5-9B",
     local_dir_use_symlinks=False,
 )
 PY
@@ -81,7 +90,7 @@ python3 - <<'PY'
 from huggingface_hub import snapshot_download
 snapshot_download(
     repo_id="mlx-community/Qwen3.6-35B-A3B-4bit-DWQ",
-    local_dir="/Users/michaeldanko/Models/mlx/qwen3.6/Qwen3.6-35B-A3B-4bit-DWQ",
+    local_dir="mlx/qwen3.6/Qwen3.6-35B-A3B-4bit-DWQ",
     local_dir_use_symlinks=False,
 )
 PY
@@ -98,7 +107,7 @@ python3 - <<'PY'
 from huggingface_hub import snapshot_download
 snapshot_download(
     repo_id="Brooooooklyn/Qwen3.6-35B-A3B-UD-Q3_K_XL-mlx",
-    local_dir="/Users/michaeldanko/Models/mlx/qwen3.6/Qwen3.6-35B-A3B-UD-Q3_K_XL-mlx",
+    local_dir="mlx/qwen3.6/Qwen3.6-35B-A3B-UD-Q3_K_XL-mlx",
     local_dir_use_symlinks=False,
 )
 PY
@@ -115,7 +124,7 @@ python3 - <<'PY'
 from huggingface_hub import snapshot_download
 snapshot_download(
     repo_id="Brooooooklyn/Qwen3.6-35B-A3B-UD-Q4_K_XL-mlx",
-    local_dir="/Users/michaeldanko/Models/mlx/qwen3.6/Qwen3.6-35B-A3B-UD-Q4_K_XL-mlx",
+    local_dir="mlx/qwen3.6/Qwen3.6-35B-A3B-UD-Q4_K_XL-mlx",
     local_dir_use_symlinks=False,
 )
 PY
@@ -136,7 +145,7 @@ from huggingface_hub import snapshot_download
 snapshot_download(
     repo_id="PocketAiHub/Qwen3.8-27B-Abliterated-MLX",
     allow_patterns=["4bit/*"],
-    local_dir="/Users/michaeldanko/Models/mlx/qwen3.8/Qwen3.8-27B-Abliterated-MLX",
+    local_dir="mlx/qwen3.8/Qwen3.8-27B-Abliterated-MLX",
     max_workers=4,
 )
 PY
@@ -147,11 +156,11 @@ Start its OpenAI-compatible MLX-VLM server with:
 
 ### Gemma 4 E4B MLX
 
-Download into:
+Optional download only. This path has no bundled launcher.
+
 `~/Models/mlx/gemma4/gemma-4-e4b-it-4bit/`
 
-Hermes should point its model name at the exact local path returned by the server, not the short name. For this model, that is:
-`/Users/michaeldanko/Models/mlx/gemma4/gemma-4-e4b-it-4bit`
+For a server that reports the model path, give Hermes the full absolute path corresponding to `~/Models/mlx/gemma4/gemma-4-e4b-it-4bit`.
 
 Example:
 ```bash
@@ -159,7 +168,7 @@ python3 - <<'PY'
 from huggingface_hub import snapshot_download
 snapshot_download(
     repo_id="mlx-community/gemma-4-e4b-it-4bit",
-    local_dir="/Users/michaeldanko/Models/mlx/gemma4/gemma-4-e4b-it-4bit",
+    local_dir="mlx/gemma4/gemma-4-e4b-it-4bit",
     local_dir_use_symlinks=False,
 )
 PY
@@ -176,7 +185,7 @@ python3 - <<'PY'
 from huggingface_hub import snapshot_download
 snapshot_download(
     repo_id="mlx-community/gemma-4-26b-a4b-it-4bit",
-    local_dir="/Users/michaeldanko/Models/mlx/gemma4/gemma-4-26b-a4b-it-4bit",
+    local_dir="mlx/gemma4/gemma-4-26b-a4b-it-4bit",
     local_dir_use_symlinks=False,
 )
 PY
@@ -187,19 +196,19 @@ PY
 Model directory:
 `~/Models/mlx/gemma4/gemma-4-12B-it-4bit/`
 
-Start its OpenAI-compatible MLX-VLM server on port 8090 with a 16K KV-cache limit:
+The default MLX-VLM launcher uses port 8090 and a 65,536-token KV-cache limit.
 
 ```bash
 ~/Models/mlx/gemma4/gemma-4-12B-it-4bit/start.sh
 ```
 
-Stop it with:
+Stop the default server with the matching script.
 
 ```bash
 ~/Models/mlx/gemma4/gemma-4-12B-it-4bit/stop.sh
 ```
 
-Hermes profile `cove-mail-gemma` uses the exact local model path and `http://127.0.0.1:8090/v1`.
+The [SSD-cache alternative](mlx/gemma4/gemma-4-12B-it-4bit/start-64k-ssd-cache.sh) runs in the foreground on the same port. Stop it with Ctrl-C. The browser harness also defaults to 8090. The audit moved `cove-mail-gemma` to the 26B GGUF server on 8082.
 
 ### Gemma 4 E4B GGUF
 
@@ -211,6 +220,8 @@ Example:
 hf download ggml-org/gemma-4-E4B-it-GGUF gemma-4-e4b-it-Q4_K_M.gguf \
   --local-dir ~/Models/gguf/gemma4/gemma-4-e4b-it-Q4_K_M
 ```
+
+For short requests, the [16K low-memory preset](gguf/gemma4/gemma-4-e4b-it-Q4_K_M/start-16k-low-memory.sh) shares the E4B server's port and stop script.
 
 ### Gemma 4 26B A4B
 
@@ -229,4 +240,4 @@ hf download ggml-org/gemma-4-26B-A4B-it-GGUF gemma-4-26B-A4B-it-Q4_K_M.gguf \
 - The scripts are the portable part. The model payloads are downloaded separately on each machine.
 - If a model changes, update the matching folder only and keep the script names the same.
 - For llama.cpp models, the start script can enforce a runtime context directly with `--ctx-size`.
-- For MLX models, the current server CLI does not expose a matching context override flag, so the script records the intended model context and Hermes profiles should use the same `context_length`.
+- Match the Hermes `context_length` to the selected server. Some MLX launchers record an intended context while others set a KV-cache limit.

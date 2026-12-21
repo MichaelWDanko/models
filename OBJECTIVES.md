@@ -1,0 +1,25 @@
+# Local AI optimization
+
+These objectives cover the runtime audit. The [research plan](Docs/Research-Plan.md) extends that work to agent judgment, reliability, autonomy and hardware value. Check [research status](Docs/Research-Status.md) before starting a phase.
+
+Make one local assistant useful on a daily-driver 2021 14-inch M1 Pro MacBook Pro (10 CPU cores, 14 GPU cores, 32 GB unified memory, 200 GB/s, roughly 1 TB SSD). Preserve normal desktop and development work. Retain ChatGPT Pro and Codex for complex engineering. Prioritize time to a correct result and dependable actions over generation rate. See [current evidence](FINDINGS.md) and the [benchmark record](BENCHMARKS.md).
+
+## Decisions in order
+
+1. **Keep the working configuration.** The standard Gemma 26B launcher now uses one 65,536-token slot, Q8_0 KV, four checkpoints, twelve CPU expert layers, no repacking and 1,024 MiB prompt RAM. The two-hour mixed run passed. Use this as the baseline for future comparisons. Avoid narrowing the personal Cove tools, changing profiles or enabling new permissions without approval.
+2. **Recheck what people notice.** With synthetic read-only mail, the first action usually started within five seconds, but a completely displayed answer often took longer. The 20-task scope-change set passed. Test repeatability on independent days and under representative development work before claiming all-day reliability. Any validation against a real account requires separate authorization.
+3. **Context and cache sizing.** Mixed 16K and 32K retrieval passed. New reports take minutes. The 1,024 MiB budget beat 512 and 768 MiB on returns to mail. All three had the same inputs. New chat openings can still miss. Full sliding-window history helped in an uninterrupted chat and failed to help after interleaved work, at higher memory cost. Do not enlarge the production SSD cache or allocate more RAM without new evidence of a working set that needs it.
+4. **Everyday endurance.** The first two attempts stopped at 30 and 56 minutes. The corrected two-hour, 93-check run passed with normal pressure and no new swap-outs. Repeat the [mixed-mail schedule](BENCHMARKS.md#reproduction) if the runtime, model or desktop load changes. Watch time to first action, complete answers, exact tool scope, paging and desktop responsiveness.
+5. **Mail decisions and alternatives.** The [approved profile change](BENCHMARKS.md#cove-mail-gemma-profile-change) keeps llama.cpp and exposes available definitions up front. Compare thinking on and off in isolated copies at fixed tool visibility. Prioritize judgment on adversarial mail, recipient ambiguity, stale IDs, attachment choices, cross-account exclusions and fabricated success. Count extra reasoning tokens and time per verified result. Repeat on unfamiliar records in different orders and under everyday development load. Test [per-ID classification](BENCHMARKS.md#local-model-decisions-for-cove-mail) separately from acting. Keep the test within the local assistant. No Cove product changes.
+6. **Purchase.** Reconsider dedicated hosting only if verified capacity, latency or availability limits recur. Compare a 36 GB M5 Max (32 GPU cores, about $1,999) and 64 GB (40 GPU cores, about $3,499) on the same tasks. The larger option needs a demonstrated model, concurrency or development requirement. Secure network deployment and multi-node operation are separate, untested decisions.
+
+## Evidence for the Astra 6.3 article
+
+Keep the [before-and-after comparison](BENCHMARKS.md#before-and-after-on-the-same-m1-pro) current as settings change. Explain what each result means for someone using Hermes. Preserve the original values and record the precise intervention, matched task, repetitions, cache state, latency, correctness, cost and whether the change reached the daily setup. Include unsuccessful trials. Distinguish historical measurements from new tests and avoid attributing a combined gain to any single setting.
+
+## When to stop
+
+- Target a warm visible greeting within 2 s, routine visible output and tool initiation within 5 s. Count startup separately. Require validated completion and report failures, medians, spread and slow tails. Never buy speed with stale data or dropped functionality.
+- Before trusting unattended actions, require zero unapproved tool calls or fabricated successes. Use at least 20 varied synthetic cases per important workflow and a proposed 95% first-attempt correctness gate for supervised routine use. Keep sensitive or consequential actions under review.
+- Choose the smallest cache and checkpoint budget that retains quality and responsiveness. As a working rule, stop adding resources after two steps yield under 5% median benefit within run variability, with no meaningful tail or accuracy benefit. Unsafe runs are censored, not time wins.
+- Close only with a reproducible model/runtime choice, exercised context, measured cache tradeoffs, sustained desktop headroom, verified integration and an explicit local/cloud and purchasing decision. Record unresolved constraints and reopen when software, workload or hardware changes materially.
