@@ -1,5 +1,7 @@
 # Models
 
+[Explore the interactive research report](https://michaelwdanko.github.io/models/) · [Preview and update the site](site-tools/README.md)
+
 Configure and run local models on Apple silicon, then evaluate how effectively agents use them. The central question is **which everyday tasks can a locally hosted agent complete correctly, safely and quickly enough to trust?**
 
 The first case study uses Hermes Agent and synthetic Cove Mail workflows. Can the agent follow a correction several turns later, select the right records, chain tool calls and verify the outcome? We measure those results alongside response time, memory pressure and hardware cost. The same approach can extend to other assistants.
