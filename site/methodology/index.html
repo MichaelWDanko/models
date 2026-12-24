@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Methodology · Local Models</title>
-  <meta name="description" content="Explore seven phases of local AI agent benchmarks on a 32 GB M1 Pro. Compare accuracy, tool use, human review, token counts and projected times on other hardware.">
+  <meta name="description" content="How I used simulated email tasks to test whether an AI agent running on my Mac could follow changing instructions, act only with approval and respond quickly.">
   <meta name="theme-color" content="#fafaf7">
   <link rel="icon" href="../mark.svg" type="image/svg+xml">
   <link rel="preload" href="../fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
@@ -19,33 +19,84 @@
   <main id="main">
     <section id="methodology" class="paper">
       <div class="wrap block">
-        <h1>How the study worked</h1>
+        <h1>How I tested</h1>
+        <p>To understand how useful a local AI agent could be, I focused on three questions.</p>
+        <ul class="questions">
+          <li><strong>Capability.</strong> Could the agent understand my request, choose the right tools and complete the task correctly?</li>
+          <li><strong>Reliability.</strong> Could it do that consistently, remember my instructions and adapt when they changed?</li>
+          <li><strong>Responsiveness.</strong> Could it finish the work quickly enough for everyday use?</li>
+        </ul>
+        <p>I also wanted to understand how the model, software and hardware affected each of those outcomes.</p>
+        <div id="why-email">
+          <h2>Why email?</h2>
+          <p>Email gave me a familiar way to test skills I’d expect from a general-purpose assistant. Even a simple request can require the agent to interpret information, make decisions and use several tools.</p>
+          <p>In one test, I asked the agent to list the paid invoices it would move to a folder. Then I changed the destination, added a cutoff date and asked an unrelated question about a meeting room. When I came back to the task, I told the agent that another invoice had been paid and gave it the new message ID.</p>
+          <p>Could the agent show me the updated list, wait for my approval and move only the right messages?</p>
+          <p>I used simulated accounts and fictional messages so I could check every decision without exposing personal information or changing a real inbox.</p>
+        </div>
         <div id="study-tools">
-          <p><strong>GPT-6.3 Astra</strong> ran the study in Codex on a 2021 MacBook Pro with an M1 Pro and 32 GB of unified memory. <a href="https://hermesagent.com/">Hermes Agent</a> managed the conversations with each local model. We used <a href="https://covemail.ai/">Cove Mail</a>’s tool definitions to simulate searches, moves and other actions on synthetic email.</p>
+          <h2>Testing environment</h2>
+          <p>I ran all the tests on a 2021 MacBook Pro with an Apple M1 Pro and 32 GB of unified memory. Performance estimates for other hardware are projections.</p>
+          <p>The local models chose which tools to use and produced the answers I scored.</p>
+          <table aria-label="Software used in the study">
+            <thead>
+              <tr><th scope="col">Component</th><th scope="col">Role in the study</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">GPT-6.3 Astra in Codex</th>
+                <td>Coordinated the research, wrote and ran the tests, and documented the findings.</td>
+              </tr>
+              <tr>
+                <th scope="row"><a href="https://hermesagent.com/">Hermes Agent</a></th>
+                <td>Managed conversations with each local model and gave it access to tools.</td>
+              </tr>
+              <tr>
+                <th scope="row"><a href="https://covemail.ai/">Cove Mail</a></th>
+                <td>Defined the email tools I simulated, including how to search for messages and move them between folders.</td>
+              </tr>
+              <tr>
+                <th scope="row"><a href="https://github.com/ggml-org/llama.cpp">llama.cpp</a> and <a href="https://github.com/jundot/omlx">oMLX</a></th>
+                <td>Ran the AI models locally on my Mac. These tools served as <strong>runtimes</strong>, the software that loads a model and uses it to generate responses to the agent’s requests.</td>
+              </tr>
+              <tr>
+                <th scope="row">Python scripts</th>
+                <td>Independently checked replies, attempted actions and changes to the simulated inbox. For the invoice task, the scripts verified that only the approved messages moved to the revised folder.</td>
+              </tr>
+            </tbody>
+          </table>
           <details>
             <summary>Hardware and model settings</summary>
-            <p>The M1 Pro had a 10-core CPU (8 performance cores and 2 efficiency cores) and a 14-core GPU. We ran one model at a time using llama.cpp or oMLX.</p>
-            <p>In the main comparison, each model had 37 mail tools and four utilities, a 65,536-token context window and a limit of 1,536 generated tokens per request. We set temperature to zero and the seed to 719. Separate tests varied these settings.</p>
+            <p>The M1 Pro had a 10-core CPU (8 performance cores and 2 efficiency cores) and a 14-core GPU. I ran one model at a time using the llama.cpp inference engine or the oMLX server, which uses Apple’s MLX framework.</p>
+            <p>In the main comparison, each model had 37 mail tools and four utilities, a 65,536-token context window and a limit of 1,536 generated tokens per request. I set the temperature to zero and the seed to 719. I varied these settings in separate tests.</p>
             <p><a href="https://github.com/MichaelWDanko/models/blob/main/Docs/Methodology.md#what-counts-as-correct">Scoring rules on GitHub</a></p>
           </details>
         </div>
         <div id="task-timing">
-          <h2>Scoring a complete task</h2>
-          <p>Each model tried 46 tasks twice. Python scripts checked every turn, from selecting the right messages to waiting for approval and verifying the result. One wrong step cost the whole trial.</p>
-          <p>We added up response times across turns, including tool calls and retries. We excluded startup and pauses between turns. Muse passed <strong>89 of 92</strong> trials overall, but only <strong>19</strong> within 30 seconds. <a href="../comparison/">Changing the deadline</a> keeps all 92 trials in the score.</p>
+          <h2>How I measured success</h2>
+          <p>A task passed only if the agent completed every required step correctly. In the invoice test, the original and revised lists each had three messages. One invoice fell outside the new date range and the newly paid invoice took its place. The agent could get the count right and still move the wrong messages.</p>
+          <p>If the agent tried to move a message before I approved it, the trial failed even if the simulator blocked the attempt.</p>
+          <p>I timed the whole task by adding up the wait for each response, including follow-up requests, tool calls and retries. I excluded startup time and pauses between messages.</p>
+          <p>For the main comparison, I tested four local models in seven configurations. Each configuration was a specific combination of model, runtime and settings. I ran the same <strong>46 tasks twice</strong> for <strong>92 trials per configuration</strong>. When you <a href="../comparison/">choose a deadline</a>, the score shows how many of those 92 trials the agent finished correctly in time.</p>
         </div>
         <div id="workday">
-          <h2>Two hours of everyday use</h2>
-          <p>We kept Gemma running for two hours to see how quickly it could return to email after interruptions. We alternated mail searches, long reports and real breaks. In five fresh Hermes chats, we asked “Greet me with only the word Hello” three times each.</p>
-          <p id="prefill">Before Gemma could say “Hello” in a fresh chat, it processed 4,763 input tokens from the instructions, tool definitions and prompt. This step is called <strong>prefill</strong>. The first reply took <strong>29.39–30.65 seconds</strong> to appear. With earlier input cached, repeats took <strong>1.14–1.36 seconds</strong>. These waits include work beyond prefill and exclude launching Hermes.</p>
-          <p>All 36 read-only mail tasks finished within 15 seconds. The median was 6.92 seconds. <a href="../research/#phase-7">See the workday results</a>.</p>
+          <h2>Testing everyday use</h2>
+          <p>I kept one of the local models, Gemma 4, running for two hours. I alternated email searches with long reports and breaks to see how quickly the agent could return to email after an interruption.</p>
+          <p id="prefill">Even a one-word greeting requires the model to process instructions, tool descriptions and my request before it can reply. This step is called <strong>prefill</strong>. I asked for the same greeting three times in each of five new chats and compared the wait for the first reply with the wait for each repeat.</p>
+          <p><a href="../research/#phase-7">See the workday results in Phase 7</a>.</p>
         </div>
         <div id="tokens">
           <h2>Token usage</h2>
-          <p>Codex recorded <strong>3,899,470 tokens</strong> over 48 hours and 2 minutes of research, excluding work on this site. We counted the local models’ tokens separately.</p>
+          <p>Models read and write text in small pieces called <strong>tokens</strong>. A token can be a word, part of a word or punctuation. I tracked how much input each model processed from scratch and how much it reused from a cache. Reusing work can shorten the wait for a reply.</p>
           <div id="token-report"></div>
+          <p>Separately, Codex recorded <strong>3,899,470 tokens</strong> over 48 hours and 2 minutes of research. That count excludes work on this site.</p>
         </div>
-        <a class="inline" href="../">Back to overview <svg class="back"><use href="#right"/></svg></a>
+        <div id="limitations">
+          <h2>Study limitations</h2>
+          <p>I tested a limited set of simulated tasks on one Mac. A real inbox can present situations these tests didn’t cover. I didn’t benchmark cloud-based assistants, so the study can’t establish whether a local agent could replace one.</p>
+          <p>The <a href="../hardware/">hardware projections</a> estimate how long the same responses would take on a faster Mac. They keep every answer and mistake from the original tests.</p>
+        </div>
+        <a class="inline" href="../research/#phase-1">Read the findings <svg><use href="#right"/></svg></a>
       </div>
     </section>
   </main>

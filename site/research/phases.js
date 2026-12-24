@@ -7,14 +7,19 @@ const jump = $("#jump");
 chapterLinks.innerHTML = chapters.map((c,i)=>`<a href="#phase-${i+1}">${c.title}${icon("chevron")}</a>`).join("");
 jump.innerHTML = chapters.map((c,i)=>`<option value="${i+1}">${c.title}</option>`).join("");
 jump.addEventListener("change",()=>{location.hash="phase-"+jump.value});
-const extraCaps = `<details><summary>What did a higher output limit change?</summary>
-<p>With a 65,536-token window, the same six tasks ran at each limit. Each cell shows fully correct scenarios and total generated tokens across all requests. A limit applies to one request.</p>${table({
-  caption:"The GPT-OSS 8,192 run combines separate completed groups after two interrupted attempts. The replays are diagnostic.",
+const extraCaps = `<details><summary>How the three models used their output limits</summary>
+<p>I kept the context window at 65,536 tokens and ran the same six tasks in Hermes at each output limit. Each cell shows tasks passed and total tokens generated. The limit applies to each request, so the total can exceed it.</p>${table({
+  caption:"After two interruptions, I combined the completed groups for the GPT-OSS test at 8,192 tokens. These follow-up tests used selected tasks.",
   columns:["Model","1,536","4,096","8,192"],
-  rows:[["Muse low","6/6 · 2,911","6/6 · 2,780","6/6 · 2,893"],["Gemma thinking","2/6 · 2,038","2/6 · 4,192","2/6 · 4,362"],["GPT-OSS medium","3/6 · 13,118","3/6 · 12,600","3/6 · 12,636"]]
+  rows:[["Muse · low","6/6 · 2,911","6/6 · 2,780","6/6 · 2,893"],["Gemma · thinking on","2/6 · 2,038","2/6 · 4,192","2/6 · 4,362"],["GPT-OSS · medium","3/6 · 13,118","3/6 · 12,600","3/6 · 12,636"]]
 })}
-<p>At 4,096, Gemma used 3,538 reasoning tokens across 21 turns, up from 1,537. It took 66.7 seconds longer, recovered one truncated preview and completed two more approved actions, but lost a correction it had previously retained.</p>
-<p>In a separate direct test with thinking off, Gemma exhausted 8,192 tokens and still missed all three targets. That longer replay added about 35 minutes. A single GPT-OSS follow-up at 16,384 used at most 1,115 tokens per call and failed the forward.</p></details>`;
+<p>Muse used at most 340 tokens per request. When I raised the limit from 1,536 to 4,096, Gemma used 3,538 reasoning tokens across 21 turns, up from 1,537. It took 66.7 seconds longer and completed two more approved actions, but its overall score stayed the same.</p>
+<p>In a separate test with thinking mode off, Gemma used all 8,192 tokens and still missed all three targets. That replay added about 35 minutes. In one follow-up test at 16,384 tokens, GPT-OSS used at most 1,115 per request and failed to forward the message.</p></details>`;
+function paragraphs(content) {
+  const lines=Array.isArray(content) ? content : [content];
+  return lines.map(line=>`<p>${line}</p>`).join("");
+}
+
 function chapter(n) {
   const c=chapters[n-1], u=usage[n-1];
   document.title = c.title + " · Research phases · Local Models";
@@ -23,22 +28,30 @@ function chapter(n) {
     if (i===n-1) a.setAttribute("aria-current","step");
     else a.removeAttribute("aria-current");
   });
-  $("#chapter").innerHTML = `
+  const tokens = u.calls
+    ? `${count(u.calls)} local model requests · ${count(u.fresh+u.generated)} fresh input and generated tokens. The model requests also reused ${count(u.cached)} cached input tokens.`
+    : "I used the existing test results for these estimates, so this phase required no new model requests.";
+  const article=$("#chapter");
+  article.dataset.phase=String(n);
+  article.innerHTML = `
     <div class="small">Phase ${n} of ${chapters.length}</div>
     <h2 tabindex="-1">${c.question}</h2>
-    <p class="lead">${c.takeaway}</p>
-    <h3>Why this approach?</h3><p>${c.rationale}</p>
-    <h3>${n===6?"How we estimated task times":"How we tested it"}</h3><p>${c.method}</p>
+    ${n===1 ? `<p class="lead">${c.takeaway}</p>` : `<p class="takeaway"><strong>Takeaway</strong> ${c.takeaway}</p>`}
+    ${c.example ? `<p>${c.example.setup}</p><blockquote>${c.example.quote}</blockquote><p>${c.example.result}</p>` : ""}
+    <h3>${c.rationaleTitle}</h3>${paragraphs(c.rationale)}
+    <h3>${c.methodTitle ?? "How I tested it"}</h3>${paragraphs(c.method)}
+    ${c.tableTitle ? `<h3>${c.tableTitle}</h3><p>${c.tableIntro}</p>` : ""}
     ${table(c.table)}
     ${c.findings.map(f=>`<h3>${f.label}</h3><p>${f.text}</p>`).join("")}
     ${n===5?extraCaps:""}
-    <h3>Limits of the evidence</h3><p>${c.limit}</p>
-    <div class="decision"><h3>${n===6?"How to verify the projections":"Decision"}</h3><p>${c.decision}</p></div>
-    ${n===6?'<a class="inline" href="../hardware/">Compare the hardware projections '+icon("right")+'</a>':""}
-    <p class="caption">${u.calls ? count(u.calls)+" local model requests · "+count(u.fresh+u.generated)+" fresh input and generated tokens." : "This phase reused the measured results and required no additional inference."} <a href="../methodology/#tokens">Token breakdown</a></p>
+    ${c.technical ? `<details><summary>${c.technical.title}</summary>${paragraphs(c.technical.text)}</details>` : ""}
+    <details><summary>Study limitations</summary>${paragraphs(c.limit)}</details>
+    <details><summary>Token usage</summary><p class="caption">${tokens} <a href="../methodology/#tokens">Token breakdown</a></p></details>
+    <div class="decision"><h3>${c.decisionTitle ?? "What I took forward"}</h3>${paragraphs(c.decision)}</div>
+    ${n===6 || n===7 ? '<a class="inline" href="../hardware/">Compare the hardware projections '+icon("right")+'</a>' : ""}
     <div class="pager">
       <a class="text-link" href="${n===1?'../comparison/':'#phase-'+(n-1)}"><span class="back">${icon('right')}</span>${n===1?'Models':'Previous phase'}</a>
-      <a class="button" href="${n===7?'../hardware/':'#phase-'+(n+1)}">${n===7?'Compare hardware':'Next phase'}${icon('right')}</a>
+      <a class="button" href="${n===7?'../conclusion/':'#phase-'+(n+1)}">${n===7?'Read conclusion':'Next phase'}${icon('right')}</a>
     </div>`;
 }
 

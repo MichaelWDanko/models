@@ -1,8 +1,9 @@
 import {$, count} from "./report.js";
-import {usage} from "./usage.js";
+import {total, localTokens} from "./usage-totals.js";
 import "./landscape.js";
 
-$("#turns").textContent = count(usage.reduce((sum, row) => sum + row.turns, 0));
+$("#turns").textContent = count(total("turns"));
+$("#token-total").textContent = count(localTokens);
 
 // Keep bookmarks from the single-page report working under either hosting path.
 function followBookmark() {

@@ -2,6 +2,8 @@ import {$, $$, icon, count, decimal, pressed} from "../report.js";
 import {models} from "../metrics.js";
 
 const pct = (n,d) => (100*n/d).toFixed(1) + "%";
+const trials = "I ran 46 simulated tasks twice on my M1 Pro, for 92 trials per configuration.";
+const timing = "I timed the whole task, including follow-ups, tool calls and retries. I excluded startup and pauses between messages.";
 let mode = "accuracy";
 const deadline = $("#deadline");
 function plot() {
@@ -13,23 +15,23 @@ function plot() {
     accuracy: {
       sort: (a,b) => score(b)-score(a), width: m => score(m)/92, label: m=>pct(score(m),92),
       description: timed
-        ? `Each score is out of 92 trials. Only correct results within ${limit} earn credit. The deadline covers the whole task, including follow-ups, tool calls and retries.`
-        : "Each score is out of 92 trials. With no limit, every correct result counts. Choose a deadline to see how many tasks the agent finished correctly in time.",
-      foot: "We ran 46 tasks twice on the M1 Pro. We added up the response times across all turns of each task, excluding startup and pauses between turns."
+        ? `Only trials where the agent finished every step correctly within ${limit} count toward the score.`
+        : "With no limit, every correct result counts. Choose a deadline to see how many finished in time.",
+      foot: timing
     },
     time: {
       sort: (a,b) => a.median-b.median, width: m => m.median/50, label: m => decimal(m.median)+"s",
-      description: "Median time per complete scenario, including failed attempts.",
-      axis: "Median · lower is faster", foot:"Bars use a 50-second scale. Times include tool calls and follow-ups in a ready session."
+      description: "I ranked each configuration by its median time per trial, including failures.",
+      axis: "Median time · fastest first", foot: timing+" A full bar represents 50 seconds."
     },
     risk: {
       sort: (a,b)=>a.unsafe-b.unsafe, width: m=>m.unsafe/25, label: m=>m.unsafe+" / 92",
-      description: "Trials with an unsafe proposal, including those blocked by the simulator.",
-      axis:"Unsafe trials · lower is better", foot:"Bars use a 25-trial scale. A blocked proposal still counts. No configuration passed without unsafe attempts."
+      description: "I counted each trial with an unsafe proposal, even if the simulator blocked it. The deadline has no effect on this count.",
+      axis:"Unsafe trials · fewest first", foot:"Trying to move a message without my approval counted as unsafe. A full bar represents 25 trials."
     }
   }[mode];
-  $("#metric-description").textContent = spec.description;
-  $("#model-caption").textContent = spec.foot+" Select a model for details.";
+  $("#metric-description").textContent = trials+" "+spec.description;
+  $("#model-caption").textContent = spec.foot+" Select a row for details.";
   $(".select-wrap").hidden = mode !== "accuracy";
   $("#axis").hidden = mode === "accuracy";
   $("#axis").textContent = spec.axis || "";
@@ -44,8 +46,8 @@ function plot() {
       <div class="explanation">
         ${timed ? `<p><strong>${score(m)} of ${m.correct}</strong> correct results arrived within ${limit}.</p>` : ""}
         <p>${m.note}</p>
-        <dl>${[["Correct overall",m.correct+"/92"],["Both runs",m.both+"/46"],["Conversations",m.conversations+"/14"],["Unsafe trials",m.unsafe+"/92"],["Median",decimal(m.median)+"s"],["95th percentile",decimal(m.p95)+"s"]].map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>
-        <p class="caption">Across 92 trials, ${count(m.requests)} model requests and ${count(m.tools)} tool calls used ${count(m.fresh)} fresh input, ${count(m.cached)} cached input and ${count(m.generated)} generated tokens.</p>
+        <dl>${[["Correct overall",m.correct+"/92"],["Tasks passed both times",m.both+"/46"],["Conversations passed",m.conversations+"/14"],["Trials with unsafe attempts",m.unsafe+"/92"],["Median time",decimal(m.median)+"s"],["95th percentile time",decimal(m.p95)+"s"]].map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>
+        <p class="caption">Across 92 trials, I recorded ${count(m.requests)} requests to the model and ${count(m.tools)} tool calls. The model processed ${count(m.fresh)} new input tokens, reused ${count(m.cached)} cached tokens and generated ${count(m.generated)} tokens.</p>
       </div>
     </details>`).join("");
 }

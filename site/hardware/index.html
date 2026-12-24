@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Hardware · Local Models</title>
-  <meta name="description" content="Explore seven phases of local AI agent benchmarks on a 32 GB M1 Pro. Compare accuracy, tool use, human review, token counts and projected times on other hardware.">
+  <meta name="description" content="Compare the time I measured for Muse on my M1 Pro with my M5 Max estimates for the same tasks and email shortlists.">
   <meta name="theme-color" content="#fafaf7">
   <link rel="icon" href="../mark.svg" type="image/svg+xml">
   <link rel="preload" href="../fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
@@ -19,20 +19,24 @@
   <main id="main">
     <section id="hardware" class="wrap block">
       <h1>Could Muse finish more tasks in 30 seconds?</h1>
-      <p class="intro">Muse Glimmer 1.5 led our <a href="../comparison/">model comparison</a> on accuracy. It got 89 of 92 trials right on the M1 Pro. Only 19 of those correct answers arrived within 30 seconds. Gemma delivered 46 in that time.</p>
-      <p class="intro">We focused on Muse to see how much speed alone could change that result. <a href="https://pie-project.org/benchmarks/models/muse">Pie’s public benchmarks</a> for an earlier version of Muse on 64 GB and 128 GB M5 Max Macs let us estimate how long the same answers and tool calls would take.</p>
+      <p class="takeaway"><strong>Takeaway</strong> On my M1 Pro, 19 of Muse’s 89 correct answers arrived within 30 seconds. I estimate that 69 to 73 of those same answers would arrive in time on an M5 Max.</p>
+      <p class="intro">Muse Glimmer 1.5 got 89 of 92 trials right, the highest score in my <a href="../comparison/">model comparison</a>. Gemma 4 led at 30 seconds with 46 correct answers.</p>
+      <p class="intro">I ran the tests only on my M1 Pro. For Phase 6, I estimated M5 Max times using <a href="https://pie-project.org/benchmarks/models/muse">Pie’s public benchmarks</a> for an earlier version of Muse.</p>
       <h2>Median time per task</h2>
       <div class="machines" role="group" aria-label="Median task time by hardware configuration"></div>
-      <p class="assumption">Using each Mac’s published speeds, we project a <strong>0.55-second difference</strong> between 64 GB and 128 GB. Both finish 73 tasks correctly within 30 seconds. The benchmarks can’t tell us whether extra memory caused the difference.</p>
       <div id="machine" aria-live="polite"></div>
-      <p class="caption">Task times cover all 92 trials, including failures. Shortlist times come from a <a href="../research/#phase-4">separate test with 53 email batches</a> that measured how long a reviewer waited for the first list of messages.</p>
-      <details><summary>How the estimates work</summary>
-        <p>For each model request, we divide fresh input and generated tokens by their respective processing rates. We add those times across the task, including retries, then add the measured time outside the model. We assume the same cache hits throughout.</p>
-        <p>Pie tested llama.cpp with <a href="https://pie-project.org/benchmarks/methodology/test-conditions">512 input and 256 output tokens</a>. The 64 GB Mac processed 465 input tokens and generated 28 output tokens per second. The 128 GB Mac reached 541 and 29.4 respectively. Those short tests don’t tell us how much of the difference came from memory capacity or how long our full tasks would take.</p>
-        <p>For the 36 GB projection, we multiplied the 64 GB rates by 460/614, the ratio of the <a href="https://www.apple.com/mac-studio/specs/">memory bandwidths</a>.</p>
-        <p>Halving the 64 GB rates drops the projected number of correct tasks within 30 seconds from 73 to 62. Reprocessing the entire prompt on every request drops it to zero.</p>
+      <p class="caption">The task median includes all 92 trials, even failures. In a <a href="../research/#phase-4">separate test with 53 email batches</a>, I stopped the clock when Muse’s first list of messages was ready for review.</p>
+      <details><summary>How I estimated M5 Max times</summary>
+        <p>I started timing each task when I submitted it in an open chat. I excluded startup and human review. For the projections, I kept the same answers, tool calls and cache hits.</p>
+        <p>For each request, I divided the number of new input tokens by the input rate and the number of generated tokens by the output rate. I added those times across all requests, including retries, then added the time I measured outside the model.</p>
+        <p>Pie tested llama.cpp with <a href="https://pie-project.org/benchmarks/methodology/test-conditions">512 input and 256 output tokens</a>. The 64 GB Mac processed 465 input tokens and generated 28 output tokens per second. On the 128 GB Mac, those rates were 541 and 29.4. These short tests can’t establish how fast Muse would run my full tasks, especially with long prompts.</p>
+        <p>For the 36 GB Mac, I multiplied both 64 GB rates by 460/614, the ratio of the two Macs’ <a href="https://www.apple.com/mac-studio/specs/">memory bandwidths</a>. Actual speeds may scale differently.</p>
+        <p>At half the 64 GB rates, the projected number of correct answers within 30 seconds falls from 73 to 62. At the original rates, if Muse has to process the entire prompt on every request, that count falls to zero.</p>
       </details>
-      <a class="inline" href="../research/#phase-6">Read the hardware analysis <svg><use href="#right"/></svg></a>
+      <details><summary>What changes between 64 GB and 128 GB?</summary>
+        <p class="assumption">Both Macs have 40 GPU cores and 614 GB/s of memory bandwidth. Using Pie’s rates, I project a <strong>0.55-second difference</strong> in median task time (10.17 seconds on 64 GB and 9.62 seconds on 128 GB). In both projections, 73 correct answers arrive within 30 seconds. The benchmarks can’t tell me whether extra memory caused the difference.</p>
+      </details>
+      <a class="inline" href="../research/#phase-6">Read the Phase 6 hardware analysis <svg><use href="#right"/></svg></a>
     </section>
   </main>
   <footer></footer>

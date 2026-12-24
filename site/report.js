@@ -8,10 +8,8 @@ const pressed = (group, active) => $$(group+" button").forEach(b => {
 });
 
 // The public report is built entirely from trusted local data modules.
-function table({caption, columns, rows, definitions}) {
-  const key = definitions ? `<dl class="table-key">${definitions.map((text,i)=>
-    `<div><dt>${columns[i+1]}</dt><dd>${text}</dd></div>`).join("")}</dl>` : "";
-  return `${key}<div class="overflow" tabindex="0" role="region" aria-label="Comparison table">
+function table({caption, columns, rows}) {
+  return `<div class="overflow" tabindex="0" role="region" aria-label="Comparison table">
     <table><caption>${caption}</caption>
     <thead><tr>${columns.map(c => `<th scope="col">${c}</th>`).join("")}</tr></thead>
     <tbody>${rows.map(([first,...cells]) => `<tr><th scope="row">${first}</th>${cells.map(v=>`<td>${v}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
@@ -26,7 +24,8 @@ const pages = [
   ["models", "comparison/", "Models"],
   ["phases", "research/", "Research phases"],
   ["hardware", "hardware/", "Hardware"],
-  ["methodology", "methodology/", "Methodology"]
+  ["methodology", "methodology/", "Methodology"],
+  ["conclusion", "conclusion/", "Conclusion"]
 ];
 
 document.body.insertAdjacentHTML("afterbegin", `
@@ -40,7 +39,7 @@ document.body.insertAdjacentHTML("afterbegin", `
     <symbol id="target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="5.5"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/></symbol>
     <symbol id="menu" viewBox="0 0 24 24"><path d="M2 6h20M2 12h20M2 18h20"/></symbol>
     <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
-    <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 6v6l4 2"/></symbol>
+    <symbol id="token-stack" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="9" ry="3.5"/><path d="M3 6v12c0 4.6 18 4.6 18 0V6M3 12c0 4.6 18 4.6 18 0"/></symbol>
     <symbol id="gh" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .5a12 12 0 0 0-3.8 23.38c.6.11.82-.26.82-.58v-2.24c-3.34.72-4.04-1.42-4.04-1.42-.54-1.4-1.33-1.76-1.33-1.76-1.09-.75.08-.74.08-.74 1.21.09 1.85 1.25 1.85 1.25 1.07 1.84 2.81 1.31 3.5 1 .1-.78.42-1.31.76-1.61-2.67-.3-5.47-1.34-5.47-5.94 0-1.31.47-2.38 1.24-3.22-.12-.3-.54-1.53.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6.01 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18a4.62 4.62 0 0 1 1.24 3.22c0 4.61-2.81 5.63-5.49 5.93.43.37.82 1.11.82 2.24v3.29c0 .32.22.69.83.58A12 12 0 0 0 12 .5Z"/></symbol>
   </svg>
 `);

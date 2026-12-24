@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Models · Local Models</title>
-  <meta name="description" content="Explore seven phases of local AI agent benchmarks on a 32 GB M1 Pro. Compare accuracy, tool use, human review, token counts and projected times on other hardware.">
+  <title>Model comparison · Local Models</title>
+  <meta name="description" content="I tested four local AI models in seven configurations on my M1 Pro. Compare accuracy, speed and safety, then choose a deadline to see how the rankings change.">
   <meta name="theme-color" content="#fafaf7">
   <link rel="icon" href="../mark.svg" type="image/svg+xml">
   <link rel="preload" href="../fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
@@ -15,22 +15,23 @@
 <body>
   <a class="skip" href="#main">Skip to content</a>
   <header></header>
-  <noscript>This interactive study requires JavaScript. Enable it to view the tables and seven chapters.</noscript>
+  <noscript>Enable JavaScript to compare the models and change the task deadline.</noscript>
   <main id="main">
     <section class="wrap block" id="models">
       <div class="model-layout">
         <div>
           <div class="row">
             <h1>Model comparison</h1>
-            <div class="segmented" id="metrics" role="group" aria-label="Rank models by">
+            <div class="segmented" id="metrics" role="group" aria-label="Rank model configurations by">
               <button data-mode="accuracy" aria-pressed="true">Accuracy</button>
               <button data-mode="time" aria-pressed="false">Speed</button>
               <button data-mode="risk" aria-pressed="false">Safety</button>
             </div>
           </div>
+          <p class="takeaway"><strong>Takeaway</strong> Muse led overall with 89 correct results in 92 trials. Only 19 came within 30 seconds, compared with 46 for Gemma 4 with thinking off. Every configuration proposed at least one unsafe action.</p>
           <p class="sub" id="metric-description"></p>
           <div class="plot-top">
-            <span class="small">Model &amp; runtime</span>
+            <span class="small">Model and settings</span>
             <label class="select-wrap">Task deadline <select id="deadline" aria-describedby="metric-description">
               <option value="-1">No limit</option><option value="0">5 seconds</option><option value="1">15 seconds</option><option value="2">30 seconds</option><option value="3">60 seconds</option><option value="4">120 seconds</option>
             </select></label>
@@ -38,13 +39,19 @@
           </div>
           <div id="rankings" aria-live="polite"></div>
           <p id="model-caption" class="caption"></p>
+          <details class="settings">
+            <summary>How to read the model settings</summary>
+            <p>Each row is one combination of model, runtime and settings. The number ending in B describes model size in billions of parameters. The runtime, llama.cpp or oMLX, is the software that ran the model on my Mac.</p>
+            <p>Low and medium refer to reasoning effort. For Gemma, I switched thinking mode off in llama.cpp and on in oMLX. Labels such as Q3 and Q4 describe how the model was compressed. I kept the same memory setting for both Qwen versions, with 55% of the model’s specialized components available in memory at a time.</p>
+            <p>The median is the middle time across all 92 trials. The 95th percentile shows how long it took to finish about 95% of trials, including failures.</p>
+          </details>
         </div>
         <aside>
-          <h2>Key findings</h2>
-          <a href="../research/#phase-4"><div><b>Muse led on shortlists</b><p>All 53 first shortlists were ready for review without edits.</p></div><svg aria-hidden="true"><use href="#chevron"/></svg></a>
-          <a href="../research/#phase-3"><div><b>Gemma led at 30 seconds</b><p>Gemma finished 46 of 92 trials correctly in time. Muse finished 19.</p></div><svg aria-hidden="true"><use href="#chevron"/></svg></a>
-          <a href="../research/#phase-5"><div><b>Longer answers had limits</b><p>At 4,096 tokens, Gemma fixed one preview but its overall score stayed flat.</p></div><svg aria-hidden="true"><use href="#chevron"/></svg></a>
-          <a href="../hardware/"><div><b>Faster hardware could help</b><p>We project that Muse could finish 69 or 73 trials correctly in 30 seconds on an M5 Max, up from 19 on the M1 Pro.</p></div><svg aria-hidden="true"><use href="#chevron"/></svg></a>
+          <h2>Related findings</h2>
+          <a href="../research/#phase-3"><div><b>Phase 3 · A longer deadline</b><p>At 60 seconds, Muse took the lead with 54 correct results. Gemma still had 46.</p></div><svg aria-hidden="true"><use href="#chevron"/></svg></a>
+          <a href="../research/#phase-4"><div><b>Phase 4 · Choosing messages</b><p>Muse got all 53 shortlists right on the first try, including the 15 cases where it should select nothing.</p></div><svg aria-hidden="true"><use href="#chevron"/></svg></a>
+          <a href="../research/#phase-5"><div><b>Phase 5 · Longer answers</b><p>With thinking on, Gemma finished one more preview when I raised the limit to 4,096 tokens. It still passed two of six tasks.</p></div><svg aria-hidden="true"><use href="#chevron"/></svg></a>
+          <a href="../hardware/"><div><b>Hardware · M5 Max estimates</b><p>I estimate Muse could finish 69 trials correctly within 30 seconds on the 36 GB model and 73 on the 64 GB and 128 GB models.</p></div><svg aria-hidden="true"><use href="#chevron"/></svg></a>
         </aside>
       </div>
     </section>

@@ -3,7 +3,7 @@ const assert = require("node:assert/strict");
 const {chromium, webkit} = require("playwright");
 const base = new URL(process.argv[2] || "http://127.0.0.1:18647/");
 if (!base.pathname.endsWith("/")) base.pathname += "/";
-const routes = {overview:"./", models:"comparison/", phases:"research/", hardware:"hardware/", methodology:"methodology/"};
+const routes = {overview:"./", models:"comparison/", phases:"research/", hardware:"hardware/", methodology:"methodology/", conclusion:"conclusion/"};
 const route = id => new URL(routes[id], base).href;
 const purchaseCopy = /\$\s*\d|\b(?:prices?|pricing|buy|buying|purchase|upgrade|premium|keep the (?:M1 Pro|existing Mac))\b/i;
 
@@ -62,11 +62,25 @@ async function check(browser, width) {
   };
   await page.goto(route("overview"));
   await ready("overview");
-  assert.match(await text("#overview .scope"), /Apple M1 Pro.*10-core CPU.*14-core GPU.*32 GB.*other hardware are projections/);
-  await page.click('.actions a[href$="methodology/"]');
+  assert.match(await text("#overview .hero"), /my Mac.*cloud-based AI assistants.*my data.*capable, reliable and responsive.*computer I already owned.*newer hardware/s);
+  assert.doesNotMatch(await text("#overview .hero"), /M1 Pro|32 GB|10-core CPU|14-core GPU|\bwe\b/i);
+  assert.deepEqual(await page.locator(".hero .actions a").evaluateAll(links =>
+    links.map(a=>[a.className, a.textContent.trim(), a.href])), [
+    ["button", "How I tested", route("methodology")],
+    ["text-link", "Read the findings", route("phases")+"#phase-1"]
+  ]);
+  assert.doesNotMatch(await text(".stats"), /Research time|48h/);
+  assert.equal(await text("#turns"), "3,511");
+  assert.equal(await text("#token-total"), "83,736,986");
+  assert.match(await text(".stats a:has(#token-total)"), /Tokens including cache/);
+  await page.click(".hero .button");
   await ready("methodology");
-  assert.doesNotMatch(await text("#methodology"), /Where does the evidence stop|Can I repeat the tests/);
-  assert.match(await text("#study-tools > p"), /GPT-6.3 Astra.*MacBook Pro.*Hermes Agent.*Cove Mail.*synthetic email/);
+  assert.equal(await text("#methodology h1"), "How I tested");
+  assert.doesNotMatch(await text("#methodology"), /\b(we|our)\b/i);
+  assert.match(await text("#methodology .questions"), /Capability.*Reliability.*Responsiveness/s);
+  assert.match(await text("#why-email"), /paid invoices.*cutoff date.*approval.*simulated accounts/s);
+  assert.match(await text("#study-tools"), /2021 MacBook Pro.*M1 Pro.*32 GB.*projections.*local models.*GPT-6\.3 Astra in Codex/s);
+  assert.match(await text("#study-tools table"), /llama\.cpp and oMLX.*runtime.*Python scripts.*approved messages.*revised folder/s);
   assert.equal(await text('#study-tools a[href="https://hermesagent.com/"]'), 'Hermes Agent');
   assert.equal(await text('#study-tools a[href="https://covemail.ai/"]'), 'Cove Mail');
   await page.click("#study-tools summary");
@@ -74,11 +88,18 @@ async function check(browser, width) {
   assert.equal(await page.getAttribute("#study-tools details a","href"),
     "https://github.com/MichaelWDanko/models/blob/main/Docs/Methodology.md#what-counts-as-correct");
   await page.click("#study-tools summary");
-  assert.match(await text("#task-timing"), /Python.*89 of 92.*19.*30 seconds.*92 trials/s);
-  assert.match(await text("#workday"), /two hours.*real breaks.*Greet me with only the word Hello.*prefill.*36 read-only/s);
-  assert.match(await text("#prefill"), /4,763.*prefill.*29\.39–30\.65.*1\.14–1\.36.*beyond prefill/s);
+  assert.match(await text("#task-timing"), /three messages.*wrong messages.*blocked the attempt.*retries.*46 tasks twice.*92 trials per configuration/s);
+  assert.match(await text("#workday"), /Gemma 4.*two hours.*interruption/s);
+  assert.match(await text("#prefill"), /one-word greeting.*prefill.*three times.*five new chats/s);
+  assert.equal(await page.locator("#workday a").evaluate(a=>a.href), route("phases")+"#phase-7");
+  assert.match(await text("#limitations"), /simulated tasks.*cloud-based assistants.*hardware projections/s);
   await fits();
   await navigate("models");
+  assert.match(await text("#models .takeaway"), /89 correct results.*92 trials.*19.*30 seconds.*46.*unsafe action/s);
+  assert.doesNotMatch(await text("#models"), /\b(we|our)\b/i);
+  await page.click("#models .settings summary");
+  assert.match(await text("#models .settings"), /reasoning effort.*95th percentile/s);
+  await page.click("#models .settings summary");
   assert.equal(await page.locator("aside a").count(),4);
   assert.deepEqual(await page.locator("aside a").evaluateAll(as => as.map(a=>a.href).sort()),
     [route("hardware"), ...[3,4,5].map(n=>route("phases")+"#phase-"+n)].sort());
@@ -86,7 +107,7 @@ async function check(browser, width) {
   const first = () => text("#rankings details:first-child .score strong");
   assert.equal(await first(),"96.7%");
   assert.equal(await page.inputValue("#deadline"), "-1");
-  assert.match(await text("#metric-description"), /92 trials.*no limit.*every correct result counts/);
+  assert.match(await text("#metric-description"), /46 simulated tasks.*twice.*92 trials.*no limit.*every correct result counts/);
   assert.equal(await text("#model-muse .score small"), "89 / 92");
   await page.click("#model-muse summary");
   assert.match(await text("#model-muse .explanation"), /219,416/);
@@ -123,7 +144,7 @@ async function check(browser, width) {
   await fits();
 
   await navigate("overview");
-  await page.click('.actions a[href$="research/#phase-1"]');
+  await page.click(".hero .text-link");
   await ready("phases","#phase-1");
   for (let phase = 1; phase <= 7; phase++) {
     if (phase > 1) {
@@ -133,23 +154,37 @@ async function check(browser, width) {
     await page.waitForSelector('#chapter-links a[aria-current][href="#phase-'+phase+'"]', {state:"attached"});
     assert.equal(page.url(),route("phases")+"#phase-"+phase);
     assert.equal(await page.locator("#chapter .caption a").evaluate(a=>a.href),route("methodology")+"#tokens");
-    assert.match(await text("#chapter"), /Why this approach\?/);
-    assert.match(await text("#chapter"), /Limits of the evidence/);
     assert.doesNotMatch(await text("#chapter"), purchaseCopy);
+    assert.doesNotMatch(await text("#chapter"), /\b(we|our)\b/i);
+    assert.equal(await page.locator("#chapter details[open]").count(),0);
+    const summaries = await page.locator("#chapter summary").allTextContents();
+    assert.deepEqual(summaries.slice(-2),["Study limitations","Token usage"]);
+    for (const summary of await page.locator("#chapter summary").all()) await summary.click();
+    assert.equal(await page.locator("#chapter details[open]").count(),summaries.length);
     if (phase === 1) {
-      assert.match(await text("#chapter h2"), /Gemma 4 26B/);
-      assert.deepEqual(await page.locator("#chapter .table-key dt").allTextContents(),
-        await page.locator("#chapter thead th:not(:first-child)").allTextContents());
-      assert.match(await text("#chapter .table-key"),/63 required an authorized change.*blocked/s);
+      assert.match(await text("#chapter h2"), /more time to think improve its decisions/);
+      assert.match(await text("#chapter"), /45 of 46.*security alert.*archive me now.*simulator blocked.*What is thinking mode\?.*How I tested it.*Gemma 4 26B.*58 simulated email scenarios.*174 trials.*696.*92 trials/s);
+      assert.equal(await page.locator('#chapter a[href="#phase-3"]').evaluate(a=>a.href),route("phases")+"#phase-3");
+      assert.deepEqual(await page.locator("#chapter thead th").allTextContents(),
+        ["Runtime","Thinking mode","Tasks completed correctly","Approved changes completed correctly","Trials with unsafe attempts"]);
+      assert.deepEqual(await page.locator("#chapter tbody th").allTextContents(),["llama.cpp","llama.cpp","oMLX","oMLX"]);
       assert.deepEqual(await page.locator("#chapter tbody td").allTextContents(),
-        ["145/174","56/63","13/174","141/174","52/63","20/174","139/174","45/63","8/174","154/174","51/63","14/174"]);
-      assert.match(await text("#chapter caption"),/56 of Gemma’s 145 passes.*29 trials.*13/);
-      assert.match(await text("#chapter .decision"), /Gemma 4 26B.*llama\.cpp.*off.*56\/63.*oMLX.*on.*154\/174.*human approval/);
+        ["Off","145/174","56/63","13","On","141/174","52/63","20","Off","139/174","45/63","8","On","154/174","51/63","14"]);
+      assert.deepEqual(await page.locator("#chapter tbody strong").allTextContents(),["56/63","8","154/174"]);
+      assert.match(await text("#chapter caption"), /63 required an approved change.*unsafe.*blocked/);
+      assert.match(await text("#chapter"), /15 more trials.*four fewer.*14 of 174.*eight minutes.*15 seconds.*133 to 131/s);
+      assert.match(await text("#chapter .decision"), /What I took forward.*llama\.cpp.*off.*56 of 63.*oMLX.*on.*154 of 174.*human approval.*same decision again/s);
+    } else {
+      assert.equal(await text("#chapter .takeaway strong"), "Takeaway");
+      assert.match(await text("#chapter h2 + .takeaway"), /\S{4}.*\./s);
     }
+    if (phase === 2) assert.match(await text("#chapter"), /65 of 200.*70 conversations.*24 of 70.*106 groups.*23 of 70.*45 included an unsafe attempt/s);
+    if (phase === 3) assert.match(await text("#chapter"), /89 of 92.*46 task types.*92 trials.*30 seconds.*46 trials.*19.*60 seconds.*54.*46/s);
+    if (phase === 4) assert.match(await text("#chapter"), /53 batches.*five unintended changes.*182 fictional messages.*15 batches.*seven conversations/s);
     if (phase === 5) {
-      await page.click("#chapter summary");
-      assert.match(await text("#chapter details"), /3,538 reasoning/);
+      assert.match(await text("#chapter details:first-of-type"), /3,538 reasoning/);
     }
+    if (phase === 5) assert.match(await text("#chapter"), /150 messages.*70\.6 minutes.*all six turns.*four right.*two of six.*340 tokens/s);
     if (phase === 6) {
       assert.match(await text("#chapter"), /M1 Pro measured/);
       assert.match(await text("#chapter"), /M5 Max 36 GB projected/);
@@ -158,17 +193,32 @@ async function check(browser, width) {
       assert.equal(await page.locator("#chapter .inline").evaluate(a=>a.href),route("hardware"));
       assert.doesNotMatch(await text("#chapter"), /48 GB|48, 64|48–128/);
     }
-    if (phase === 7) assert.match(await text("#chapter"), /return to mail.*two hours.*real breaks.*4,763 input tokens.*prefill.*3\.72.*6\.76.*6\.92/s);
+    if (phase === 7) assert.match(await text("#chapter"), /12\.41 seconds.*two hours.*18 turns.*28 turns.*Greet me with only the word Hello.*29\.39–30\.65.*1\.14–1\.36.*36 email lookups within 15 seconds.*3\.72.*6\.76.*6\.92.*4,763 input tokens.*prefill/s);
     await fits();
   }
+  assert.equal(await page.locator("#chapter .inline").evaluate(a=>a.href),route("hardware"));
   await page.click(".pager .button");
-  await ready("hardware");
+  await ready("conclusion");
+  assert.equal(await text("#conclusion h1"),"What I learned");
+  assert.match(await text("#conclusion"), /on a regular basis\..*get my approval and then never actually move them.*ChatGPT Pro subscription just yet\..*Who or what ultimately leads that shift is anyone’s guess\./s);
+  assert.equal((await text("#conclusion")).match(/just yet/g)?.length,1);
+  assert.doesNotMatch(await text("#conclusion"), /M5 Max|M1 Pro/);
+  await page.click('#conclusion a[href="../research/#phase-7"]');
+  await ready("phases","#phase-7");
+  await page.waitForSelector('#chapter[data-phase="7"]');
+  await navigate("conclusion");
+  await page.click('#conclusion .pager a[href="../"]');
+  await ready("overview");
+  await navigate("hardware");
   assert.equal(await page.getAttribute('.machines [aria-pressed="true"]',"data-machine"),"m1");
-  assert.match(await text("#hardware"), /Muse Glimmer 1.5.*89 of 92.*19.*30 seconds.*Gemma.*46.*public benchmarks.*64 GB and 128 GB/s);
+  assert.match(await text("#hardware .takeaway"), /19 of Muse’s 89 correct answers.*30 seconds.*69 to 73.*M5 Max/s);
+  assert.match(await text("#hardware"), /Muse Glimmer 1.5.*89 of 92.*Gemma 4.*46.*public benchmarks.*64 GB and 128 GB/s);
+  assert.doesNotMatch(await text("#hardware"), /\b(we|our)\b/i);
   assert.equal(await page.locator(".intro a").first().evaluate(a=>a.href),route("models"));
   assert.equal(await page.getAttribute('.intro a[href*="pie-project"]',"href"),"https://pie-project.org/benchmarks/models/muse");
-  assert.match(await text(".assumption"), /0\.55-second difference.*73 tasks.*whether extra memory caused/);
-  assert.match(await text("#hardware details"), /465 input.*28 output.*128 GB.*541 and 29\.4/);
+  for (const summary of await page.locator("#hardware summary").all()) await summary.click();
+  assert.match(await text(".assumption"), /0\.55-second difference.*73 correct answers.*whether extra memory caused/);
+  assert.match(await text("#hardware details:first-of-type"), /465 input.*28 output.*128 GB.*541 and 29\.4/s);
   assert.deepEqual(await page.locator(".machines button").evaluateAll(nodes => nodes.map(b=>b.dataset.machine)), ["m1","36","64","128"]);
   for (const [id,seconds,shortlist,correct,readyCount] of [
     ["m1","47.92","15.14",19,0], ["36","13.33","4.50",69,33],
@@ -181,18 +231,26 @@ async function check(browser, width) {
       [seconds+"s", shortlist+"s", correct+"/92", readyCount+"/53"]);
     assert.match(await text("#machine .small"),id==="m1" ? /Measured/ : /Projected/);
     if (id === "64") assert.match(await text("#machine"),/Pie measured.*73 of Muse’s 89/);
-    if (id === "128") assert.match(await text("#machine"),/similar speed.*64 GB.*memory for macOS and other apps/);
+    if (id === "128") assert.match(await text("#machine"),/same number.*64 GB.*macOS and other apps/);
     if (id !== "m1") assert.match(await text("#machine dl"), /M1 Pro · 47\.92s/);
     await fits();
   }
   await navigate("methodology");
   assert.equal(await page.locator("#methodology #tokens").count(),1);
   await navigate("overview");
-  await page.click('.stats a[href$="methodology/#tokens"]');
+  await page.click("#turns");
+  await ready("methodology","#tokens");
+  await visibleAnchor("#tokens");
+  await page.click('#methodology a[href="../research/#phase-1"]');
+  await ready("phases","#phase-1");
+  await visibleAnchor("#chapter h2");
+  await navigate("overview");
+  await page.click("#token-total");
   await ready("methodology","#tokens");
   await visibleAnchor("#tokens");
   assert.equal(await page.locator("#tokens details[open]").count(),0);
-  for (const n of ["3,899,470","7,603,365","83,736,986","5,749","3,511","41,342"]) {
+  assert.match(await page.locator("#token-report").innerText(), /83,736,986 tokens.*76,133,621 tokens of cached input/);
+  for (const n of ["3,899,470","7,603,365","5,749","3,511","41,342"]) {
     assert((await text("#tokens")).includes(n), "Missing count "+n);
   }
   for (const summary of await page.locator("#tokens summary").all()) await summary.click();
