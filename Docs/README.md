@@ -1,6 +1,6 @@
 # Evaluating locally hosted agents
 
-**Which tasks can we delegate, how often does the agent get them right, and how long does it take?** We tested Hermes with simulated Cove Mail tools on a 32 GB M1 Pro. Start with [the interactive report](https://local-agent-study.michaelwdanko.chatgpt.site) for the story or [the scorecard](Results/03-Scorecard.md) for the counts. New measurements from other Macs can help test the hardware projections.
+**Which tasks can we delegate, how often does the agent get them right, and how long does it take?** We tested Hermes with simulated Cove Mail tools on a 32 GB M1 Pro. Start with [the interactive report](https://models.michaelwdanko.com/) for the story or [the scorecard](Results/03-Scorecard.md) for the counts. New measurements from other Macs can help test the hardware projections.
 
 [Current status](Research-Status.md) · [Seven-phase plan](Research-Plan.md) · [Recommendations](Recommendations.md) · [Model setup](../README.md#getting-started-with-local-models)
 

@@ -2,7 +2,7 @@
 
 This is my personal playground for testing and validating local AI models on Apple silicon. I use it to try different models, compare runtimes and quantization settings, and see how well local agents handle everyday tasks.
 
-The largest project to come out of this work is my [seven-phase study of local AI agents](https://local-agent-study.michaelwdanko.chatgpt.site). The playground keeps growing independently of the study. A model folder tells you how to run that model. The [published comparison](Docs/Results/03-Model-Selection.md) tells you which configurations I evaluated.
+The largest project to come out of this work is my [seven-phase study of local AI agents](https://models.michaelwdanko.com/). The playground keeps growing independently of the study. A model folder tells you how to run that model. The [published comparison](Docs/Results/03-Model-Selection.md) tells you which configurations I evaluated.
 
 [Browse model launchers](#model-playground) · [Set up a model](#getting-started-with-local-models) · [Run a benchmark](#run-your-own-benchmarks)
 
@@ -19,7 +19,7 @@ The largest project to come out of this work is my [seven-phase study of local A
 
 ## Featured research
 
-[Explore the findings](https://local-agent-study.michaelwdanko.chatgpt.site) · [How we tested](Docs/Methodology.md#what-we-used) · [Try a benchmark](Docs/Run-Benchmarks.md) · [Share a result](Docs/CONTRIBUTING.md)
+[Explore the findings](https://models.michaelwdanko.com/) · [How we tested](Docs/Methodology.md#what-we-used) · [Try a benchmark](Docs/Run-Benchmarks.md) · [Share a result](Docs/CONTRIBUTING.md)
 
 How well can a local agent on an early Apple silicon Mac follow a conversation, choose the right tools and manage email? What could newer hardware improve? We ran the original study on one 2021 MacBook Pro with an Apple M1 Pro (10-core CPU, 14-core GPU) and 32 GB of unified memory. All other hardware results in that study are projections.
 
@@ -40,7 +40,7 @@ You can inspect [the tools, example tasks and scoring rules](Docs/Methodology.md
 - [Window and generation limits](Docs/Results/05-Capacity.md), [hardware projections](Docs/Results/06-Hardware.md) and [workday trials](Docs/Results/07-Workday.md)
 - [M1 Pro runtime results](Docs/Results/Runtime-Optimization.md) and [recommendations](Docs/Recommendations.md)
 - [Original reproduction protocol](Docs/Reproduction-Guide.md) and [plan for community benchmarks](Docs/Contributor-Plan.md)
-- [GitHub Pages report](https://michaelwdanko.github.io/models/) and [site maintenance](site-tools/README.md)
+- [GitHub Pages report](https://models.michaelwdanko.com/) and [site maintenance](site-tools/README.md)
 
 ## Run your own benchmarks
 

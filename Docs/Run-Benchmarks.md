@@ -1,6 +1,6 @@
 # Run the benchmarks on your Mac
 
-[Read the findings](https://local-agent-study.michaelwdanko.chatgpt.site) · [See the original scores](Results/03-Scorecard.md) · [Contribute a result](CONTRIBUTING.md)
+[Read the findings](https://models.michaelwdanko.com/) · [See the original scores](Results/03-Scorecard.md) · [Contribute a result](CONTRIBUTING.md)
 
 The original measurements came from one 2021 MacBook Pro with a 10-core CPU, 14-core GPU and 32 GB of unified memory on an Apple M1 Pro. We want to find out what changes on other Macs. Start with one question.
 

@@ -1,6 +1,6 @@
 # Interactive research report
 
-[Read the published report](https://michaelwdanko.github.io/models/). The report is a static snapshot. It makes no model requests and needs no service, analytics, API keys or build step. GitHub Pages serves the root of `gh-pages`, which contains only the contents of `site/`. Keep relative asset paths so the site works under the project URL.
+[Read the published report](https://models.michaelwdanko.com/). The report is a static snapshot. It makes no model requests and needs no service, analytics, API keys or build step. GitHub Pages serves the root of `gh-pages`, which contains only the contents of `site/`. Keep `site/CNAME` in the published tree and use relative asset paths. The Namecheap CNAME for `models` points to `michaelwdanko.github.io`.
 
 ## Preview and verify
 
@@ -42,4 +42,4 @@ test "$(git rev-parse "$report^{tree}")" = "$(git rev-parse main:site)" &&
 gh api repos/MichaelWDanko/models/pages/builds/latest --jq '{status,commit,error}'
 ```
 
-Wait for a successful build at that commit, then verify the [live site](https://michaelwdanko.github.io/models/) and a direct link such as [Phase 5](https://michaelwdanko.github.io/models/research/#phase-5).
+Wait for a successful build at that commit, then verify the [live site](https://models.michaelwdanko.com/) and a direct link such as [Phase 5](https://models.michaelwdanko.com/research/#phase-5).

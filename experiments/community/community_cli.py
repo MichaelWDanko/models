@@ -33,7 +33,7 @@ ISSUES = 'https://github.com/MichaelWDanko/models/issues/new?template=benchmark-
 GUIDE = 'Docs/Run-Benchmarks.md'
 TMP = Path('/private/tmp')
 INTRO = """Local agents on Apple silicon
-Read the findings at https://local-agent-study.michaelwdanko.chatgpt.site
+Read the findings at https://models.michaelwdanko.com/
 See Docs/Run-Benchmarks.md for setup, requirements and the matching scorecards.
 
 Choose a workload
