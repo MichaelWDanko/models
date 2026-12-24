@@ -67,6 +67,7 @@ h1 em{font-weight:435;color:var(--blue)}
 .stats a+a{border-left:1px solid var(--rule)}
 .stats a>span{font-size:14px;font-weight:500;color:var(--muted);line-height:1.4}
 .stats b{display:block;font:500 42px/.98 var(--serif);letter-spacing:-.05em;color:var(--ink);margin-bottom:3px;font-variant-numeric:lining-nums}
+#token-total{white-space:nowrap}
 .stats a:hover b{color:var(--blue)}
 .stats svg{width:29px;height:29px;stroke-width:1.55;color:var(--blue);margin-top:-5px}
 .block{padding-block:76px}
@@ -167,7 +168,7 @@ article details{margin-top:20px;border-top:1px solid var(--rule)}
 .machines strong{display:block;font-size:19px;margin-top:11px;font-weight:580}
 #machine{display:grid;grid-template-columns:1fr 1fr;gap:7%;background:#f6f8fc;padding:32px;border-radius:10px;margin-bottom:18px}
 #machine dl{display:grid;grid-template-columns:repeat(2,1fr);gap:24px 30px}
-#machine dd,.ledger strong{font:500 34px/1 var(--serif);letter-spacing:-.035em;margin:7px 0 1px}
+#machine dd,.ledger dd{font:500 34px/1 var(--serif);letter-spacing:-.035em;margin:7px 0 1px}
 #machine p{margin-top:10px}
 #conclusion .wrap{max-width:720px;font-size:clamp(16px,1.55vw,18px);line-height:1.65}
 #conclusion h1{margin-bottom:24px}
@@ -177,7 +178,7 @@ article details{margin-top:20px;border-top:1px solid var(--rule)}
 #methodology .wrap{max-width:780px;font-size:17px;line-height:1.65}
 #methodology h1{margin-bottom:20px}
 #methodology h2{font-size:clamp(24px,2.1vw,28px);margin:34px 0 10px}
-#methodology p+p,#token-report>p,#token-report+p{margin-top:12px}
+#methodology p+p{margin-top:12px}
 #methodology .questions{margin:16px 0;padding-left:1.3em;color:#414f65}
 #methodology .questions li+li{margin-top:8px}
 #methodology .questions li::marker{color:var(--blue)}
@@ -188,11 +189,14 @@ article details{margin-top:20px;border-top:1px solid var(--rule)}
 #methodology summary{font-size:15px;line-height:1.4;padding:15px 0}
 #methodology details p{font-size:15px;margin:0 0 14px}
 #methodology details .overflow{margin-top:4px}
-.ledger{display:grid;grid-template-columns:repeat(4,1fr);gap:26px;margin:30px 0}
-.ledger strong{display:block;color:var(--blue);margin-bottom:8px}
+.ledger{display:grid;grid-template-columns:repeat(3,1fr);margin:24px 0}
+.ledger div{position:relative;text-align:center}
+.ledger dd{color:var(--blue);font-variant-numeric:lining-nums}
+.ledger div+div::before{content:"+";position:absolute;left:0;bottom:3px;transform:translateX(-50%);font-size:22px;line-height:34px}
+.ledger div:last-child::before{content:"="}
 .swipe{display:none}
 #tokens .overflow{margin-bottom:12px}
-#phase-usage tbody tr:last-child>*{font-weight:700}
+#phase-usage tbody tr:last-child>*,#input-output tbody tr:last-child>*{font-weight:700}
 #tokens th a{text-decoration:none}
 #tokens th a:hover{text-decoration:underline}
 footer .wrap{padding-block:32px;gap:18px 32px;flex-wrap:wrap}
@@ -252,8 +256,7 @@ footer .brand{font-size:18px}
   .machines button small{letter-spacing:.06em}
   #machine{padding:24px;gap:24px}
   #machine dl{gap:16px}
-  #machine dd,.ledger strong{font-size:29px}
-  .ledger{gap:10px}
+  #machine dd,.ledger dd{font-size:29px}
   .landscape{right:-15%;left:42%;height:87%;top:auto}
   .actions .button{padding:14px 16px;gap:10px}
   .actions .text-link{gap:6px}
@@ -324,7 +327,11 @@ footer .brand{font-size:18px}
   #machine h2{font-size:27px}
   #methodology .wrap{font-size:16px}
   #methodology h2{margin-top:28px}
-  .ledger{grid-template-columns:repeat(2,1fr);row-gap:18px}
+  .ledger{display:block;margin:16px 0}
+  .ledger div{display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;padding-block:8px}
+  .ledger div:last-child{border-top:1px solid var(--rule);font-weight:650;color:var(--ink)}
+  .ledger dd{margin:0;font-size:clamp(23px,6.7vw,29px)}
+  .ledger div+div::before{content:none}
   #methodology details .swipe{display:block;font-size:13px;margin-bottom:6px;color:var(--muted)}
   #tokens table{min-width:560px}
   #tokens th:first-child{position:sticky;left:0;background:var(--paper);box-shadow:1px 0 var(--rule);max-width:112px}

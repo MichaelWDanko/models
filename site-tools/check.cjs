@@ -71,8 +71,10 @@ async function check(browser, width) {
   ]);
   assert.doesNotMatch(await text(".stats"), /Research time|48h/);
   assert.equal(await text("#turns"), "3,511");
-  assert.equal(await text("#token-total"), "83,736,986");
-  assert.match(await text(".stats a:has(#token-total)"), /Tokens including cache/);
+  assert.equal(await text("#token-total"), "227.8 million");
+  assert.match(await text(".stats a:has(#token-total)"), /Tokens \(local \+ Codex\)/);
+  assert(await page.locator("#token-total").evaluate(el => el.offsetHeight <= Math.ceil(parseFloat(getComputedStyle(el).lineHeight))),
+    "Wrapped token count at " + width);
   await page.click(".hero .button");
   await ready("methodology");
   assert.equal(await text("#methodology h1"), "How I tested");
@@ -241,7 +243,7 @@ async function check(browser, width) {
   await page.click("#turns");
   await ready("methodology","#tokens");
   await visibleAnchor("#tokens");
-  await page.click('#methodology a[href="../research/#phase-1"]');
+  await page.click('#methodology a.inline[href="../research/#phase-1"]');
   await ready("phases","#phase-1");
   await visibleAnchor("#chapter h2");
   await navigate("overview");
@@ -249,11 +251,21 @@ async function check(browser, width) {
   await ready("methodology","#tokens");
   await visibleAnchor("#tokens");
   assert.equal(await page.locator("#tokens details[open]").count(),0);
-  assert.match(await page.locator("#token-report").innerText(), /83,736,986 tokens.*76,133,621 tokens of cached input/);
-  for (const n of ["3,899,470","7,603,365","5,749","3,511","41,342"]) {
+  const tokenReport = await page.locator("#token-report").innerText();
+  assert.match(tokenReport, /227\.8 million tokens.*fresh input, cached input and generated output/s);
+  assert.deepEqual(await page.locator(".ledger dt").allTextContents(), ["Local benchmarks","Research with Codex","Total tokens"]);
+  assert.deepEqual(await page.locator(".ledger dd").allTextContents(), ["83,736,986","144,112,551","227,849,537"]);
+  assert.match(tokenReport, /79,031,393 tokens.*65,081,158 tokens.*17 subagents.*excluded side conversations and work on this site/s);
+  assert.match(tokenReport, /48 hours and 2 minutes.*121,114,172 tokens.*117,071,739 tokens of cached input.*planning before the run/s);
+  for (const n of ["7,603,365","5,749","3,511","41,342"]) {
     assert((await text("#tokens")).includes(n), "Missing count "+n);
   }
   for (const summary of await page.locator("#tokens summary").all()) await summary.click();
+  assert.deepEqual(await page.locator("#input-output tbody td").allTextContents(), [
+    "7,156,191","76,133,621","447,174","83,736,986",
+    "4,246,464","139,472,887","393,200","144,112,551",
+    "11,402,655","215,606,508","840,374","227,849,537"
+  ]);
   assert.equal(await page.locator("#phase-usage tbody tr").count(),8);
   assert.equal(await page.locator("#model-usage tbody tr").count(),7);
   await fits();
