@@ -22,7 +22,6 @@ button{background:none;border:0;padding:0}
 button,a,summary,select{ -webkit-tap-highlight-color:transparent}
 :focus-visible{outline:3px solid #315bda;outline-offset:4px}
 h3:focus{outline:none}
-#methodology details[open] p{max-width:80ch}
 button:active,.button:active{transform:translateY(1px)}
 .symbols{position:absolute;width:0;height:0}
 svg{width:20px;height:20px;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8;fill:none;flex:none}
@@ -51,7 +50,6 @@ header{position:sticky;top:0;z-index:5;border-bottom:1px solid var(--rule);backg
 canvas{width:100%;height:100%;display:block;mask-image:linear-gradient(transparent,#000 12%,#000 91%,transparent 101%)}
 .eyebrow,.small,.machines button small{font:650 11px/1.4 "DM Sans",sans-serif;letter-spacing:.13em;text-transform:uppercase}
 .eyebrow{gap:12px;color:var(--blue);margin-bottom:25px}
-.line{height:2px;background:currentColor;width:30px}
 .dot{height:4px;width:4px;border-radius:50%;background:currentColor}
 h1{font-size:clamp(67px,6.22vw,94px);letter-spacing:-.037em;word-spacing:.025em;line-height:1.045;font-weight:470}
 h1 em{font-weight:435;color:var(--blue)}
@@ -106,35 +104,39 @@ details>p{margin-bottom:16px;max-width:82ch}
 .track{display:block;height:13px;background:#edf0f6;border-radius:3px;overflow:hidden}
 .track span{height:100%;display:block;border-radius:inherit;background:#89a6fa;transition:background .2s}
 #rankings details:first-child .track span,#rankings summary:hover .track span{background:var(--blue)}
-#rankings strong{font-size:16px;text-align:right;letter-spacing:-.03em;font-weight:630;font-variant-numeric:tabular-nums}
-#rankings details:first-child strong{color:var(--blue)}
+.score{text-align:right;font-variant-numeric:tabular-nums;line-height:1.35}
+.score strong{font-size:16px;letter-spacing:-.03em;font-weight:630}
+.score small{display:block;color:var(--muted);font-size:13px;font-weight:500}
+#rankings details:first-child .score strong{color:var(--blue)}
 .explanation{font-size:15px;padding:20px;background:#f7f9ff;border-radius:8px;margin-bottom:14px}
+.explanation p+p{margin-top:6px}
 .explanation dl{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
 dt,#machine small,.ledger div{font-size:13px;color:var(--muted)}
 dd{font-size:17px;font-weight:600}
 aside{align-self:start;background:#f2f5fc;border-radius:14px;padding:31px 30px 13px}
 aside h2{font-size:30px!important}
-aside a{display:grid;grid-template-columns:auto 1fr auto;align-items:start;gap:14px;padding:23px 0}
+aside a{display:grid;grid-template-columns:1fr auto;align-items:start;gap:14px;padding:23px 0}
 aside a+a{border-top:1px solid #dbe2f1}
-aside a>span{font-size:12px;font-weight:650;color:var(--blue);margin-top:3px}
 aside b{font-weight:650;letter-spacing:-.02em;font-size:17px;line-height:1.38}
 aside p{font-size:14px;margin-top:5px}
 aside svg{width:15px;margin-top:3px;color:#6379a7}
 aside a:hover b,aside a:hover svg{color:var(--blue)}
 .paper{border-block:1px solid var(--rule)}
-.block>.eyebrow{margin-bottom:22px}
 .reader{display:grid;grid-template-columns:minmax(250px, .46fr) minmax(0,1fr);gap:clamp(36px,6vw,92px);margin-top:46px}
 .contents{position:sticky;top:calc(var(--nav) + 30px);align-self:start}
-.contents a{display:grid;grid-template-columns:25px 1fr 16px;align-items:center;gap:11px;padding:15px 16px;font-weight:560;border-radius:7px;margin-bottom:4px}
-.contents span{color:var(--muted);font-size:12px;font-weight:550}
+.contents a{display:grid;grid-template-columns:1fr 16px;align-items:center;gap:11px;padding:15px 16px;font-weight:560;border-radius:7px;margin-bottom:4px}
 .contents svg{width:16px;opacity:0}
 .contents [aria-current],.contents a:hover{color:var(--blue);background:#e9efff}
-.contents [aria-current] span{color:var(--blue)}
 .contents [aria-current] svg{opacity:1}
 article{font-size:17px;max-width:760px}
 article .small,#machine .small{color:var(--blue);margin:6px 0 14px}
 article h3{font-size:clamp(30px,3vw,42px)}
 .lead,.intro{font-size:19px;line-height:1.56;letter-spacing:-.016em;max-width:68ch;margin-top:14px}
+.table-key{margin-top:20px}
+.table-key div{display:grid;grid-template-columns:134px 1fr;gap:14px;margin-top:10px}
+.table-key dt,.table-key dd{font-size:15px;line-height:1.5}
+.table-key dt{font-weight:650;color:var(--ink)}
+.table-key dd{font-weight:400;color:#414f65}
 .overflow{overflow:auto;margin:28px 0;outline-offset:1px}
 table{width:100%;text-align:right;font-size:15px;border-collapse:collapse;font-variant-numeric:tabular-nums;line-height:1.38}
 th,td{font-weight:450;padding:13px 12px;border-bottom:1px solid var(--rule)}
@@ -159,16 +161,18 @@ article details{margin-top:20px;border-top:1px solid var(--rule)}
 #machine dl{display:grid;grid-template-columns:repeat(2,1fr);gap:24px 30px}
 #machine dd,.ledger strong{font:500 34px/1 var(--serif);letter-spacing:-.035em;margin:7px 0 1px}
 #machine p{margin-top:10px}
-.methods{display:grid;grid-template-columns:1fr 1fr;gap:34px 64px;margin:40px 0 46px}
-.methods h3,#tokens h3{font-size:28px}
-.methods p{margin-top:10px}
-#tokens{border-top:1px solid var(--rule);padding-top:40px}
-#tokens .intro{font-size:17px;max-width:85ch}
+#methodology .wrap{max-width:780px;font-size:17px;line-height:1.65}
+#methodology h2{margin-bottom:20px}
+#methodology h3{font-size:clamp(24px,2.1vw,28px);margin:34px 0 10px}
+#methodology p+p{margin-top:12px}
+#methodology summary{font-size:15px;line-height:1.4;padding:15px 0}
+#methodology details p{font-size:15px;margin:0 0 14px}
+#methodology details .overflow{margin-top:4px}
 .ledger{display:grid;grid-template-columns:repeat(4,1fr);gap:26px;margin:30px 0}
 .ledger strong{display:block;color:var(--blue);margin-bottom:8px}
 .swipe{display:none}
 #tokens .overflow{margin-bottom:12px}
-#token-report>.overflow tbody tr:last-child>*{font-weight:700}
+#phase-usage tbody tr:last-child>*{font-weight:700}
 #tokens th a{text-decoration:none}
 #tokens th a:hover{text-decoration:underline}
 footer .wrap{padding-block:32px;gap:18px 32px;flex-wrap:wrap}
@@ -224,7 +228,6 @@ footer .brand{font-size:18px}
   .mobile-select select{padding:10px;flex:1;max-width:360px;font-size:16px}
   .reader{display:block;margin-top:24px}
   #chapter{margin-top:30px}
-  .methods{column-gap:28px}
   .machines button{padding:12px}
   .machines button small{letter-spacing:.06em}
   #machine{padding:24px;gap:24px}
@@ -240,7 +243,6 @@ footer .brand{font-size:18px}
   .wrap{width:89%}
   .hero .wrap{padding:38px 0 clamp(164px,44vw,235px)}
   .eyebrow{font-size:10px;gap:9px;margin-bottom:23px}
-  .line{width:23px}
   h1{font-size:clamp(40px,12.85vw,75px);line-height:1.055;letter-spacing:-.034em}
   .hero p{max-width:465px;font-size:16px;margin-top:13px}
   .hero .scope{margin:12px 0 22px}
@@ -275,7 +277,6 @@ footer .brand{font-size:18px}
   .small{font-size:10px}
   aside{display:block;margin-top:34px;padding:24px 20px 5px}
   aside a:nth-child(3){border-top:1px solid #dbe2f1}
-  .block>.eyebrow{margin-bottom:16px}
   .block h2{font-size:35px}
   article,.intro,.lead{font-size:16px}
   #chapter h3{font-size:30px}
@@ -284,6 +285,9 @@ footer .brand{font-size:18px}
   .pager .button{padding:13px}
   .pager a{font-size:13px}
   .overflow{margin:21px 0}
+  .table-key div{display:block}
+  .table-key+.overflow th,.table-key+.overflow td{padding-inline:4px}
+  .table-key+.overflow th:first-child{padding-left:0}
   table{font-size:13px}
   th,td{padding:10px 6px}
   thead th{font-size:12px}
@@ -294,15 +298,13 @@ footer .brand{font-size:18px}
   .machines b{display:inline;font-size:16px}
   .machines button span{font-size:14px}
   .machines strong{font-size:16px;margin:3px 0 0}
-  #machine,.methods{display:block}
+  #machine{display:block}
   #machine dl{margin-top:22px}
   #machine h3{font-size:27px}
-  .methods{margin:26px 0}
-  .methods>div+div{margin-top:24px}
-  .methods h3{font-size:24px}
+  #methodology .wrap{font-size:16px}
+  #methodology h3{margin-top:28px}
   .ledger{grid-template-columns:repeat(2,1fr);row-gap:18px}
-  .swipe{display:block;font-size:13px;margin-top:16px;color:var(--muted)}
-  .swipe+.overflow{margin-top:5px}
+  #methodology details .swipe{display:block;font-size:13px;margin-bottom:6px;color:var(--muted)}
   #tokens table{min-width:560px}
   #tokens th:first-child{position:sticky;left:0;background:var(--paper);box-shadow:1px 0 var(--rule);max-width:112px}
   .overflow table{background:var(--paper)}
@@ -310,6 +312,10 @@ footer .brand{font-size:18px}
   .select-wrap select{font-size:16px}
   #axis{max-width:50%;text-align:right}
   footer .wrap{align-items:start;flex-direction:column}
+}
+@media(max-width:390px){
+  .plot-top:has(.select-wrap:not([hidden]))>.small:first-child{display:none}
+  .select-wrap{width:100%;justify-content:space-between}
 }
 @media(max-width:385px){
   .actions{gap:12px}

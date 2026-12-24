@@ -41,12 +41,47 @@ async function check(browser, width) {
     const ids = Array.from(document.querySelectorAll("[id]"), e=>e.id);
     return ids.length === new Set(ids).size;
   }), "Duplicate IDs");
+  await page.click('.actions a[href="#methodology"]');
+  await page.waitForURL("**/#methodology");
+  assert.equal(await page.locator('#navigation a[href="#tokens"],.line,#replicate').count(),0);
+  assert.equal(await page.locator("aside a").count(),4);
+  for (const label of await page.locator('aside a,#chapter-links a,#jump option,#phase-usage a').allTextContents()) {
+    assert.doesNotMatch(label.trim(),/^\d/);
+  }
+  assert.doesNotMatch(await text("#methodology"), /Where does the evidence stop|Can I repeat the tests/);
+  assert.match(await text("#study-tools > p"), /GPT-6.3 Astra.*MacBook Pro.*Hermes Agent.*Cove Mail.*synthetic email/);
+  assert.equal(await text('#study-tools a[href="https://hermesagent.com/"]'), 'Hermes Agent');
+  assert.equal(await text('#study-tools a[href="https://covemail.ai/"]'), 'Cove Mail');
+  await page.click("#study-tools summary");
+  assert.match(await text("#study-tools details"),/8 performance cores and 2 efficiency cores.*llama\.cpp.*oMLX.*37 mail tools.*65,536/s);
+  assert.equal(await page.getAttribute("#study-tools details a","href"),
+    "https://github.com/MichaelWDanko/models/blob/main/Docs/Methodology.md#what-counts-as-correct");
+  await page.click("#study-tools summary");
+  assert.match(await text("#task-timing"), /Python.*89 of 92.*19.*30 seconds.*92 trials/s);
+  assert.match(await text("#workday"), /two hours.*real breaks.*Greet me with only the word Hello.*prefill.*36 read-only/s);
+  assert.match(await text("#prefill"), /4,763.*prefill.*29\.39–30\.65.*1\.14–1\.36.*beyond prefill/s);
+  await fits();
   await navigate("models");
   assert.equal(await page.locator("#rankings details").count(), 7);
-  const first = () => text("#rankings details:first-child strong");
+  const first = () => text("#rankings details:first-child .score strong");
   assert.equal(await first(),"96.7%");
+  assert.equal(await page.inputValue("#deadline"), "-1");
+  assert.match(await text("#metric-description"), /92 trials.*no limit.*every correct result counts/);
+  assert.equal(await text("#model-muse .score small"), "89 / 92");
   await page.click("#model-muse summary");
   assert.match(await text("#model-muse .explanation"), /219,416/);
+  for (const [option, seconds, muse, gemma] of [
+    ["0",5,0,16], ["1",15,17,34], ["2",30,19,46], ["3",60,54,46], ["4",120,73,52]
+  ]) {
+    await page.selectOption("#deadline",option);
+    assert((await text("#metric-description")).includes("within "+seconds+" seconds"));
+    assert.equal(await text("#model-muse .score small"), muse+" / 92");
+    assert.equal(await text("#model-gemma .score small"), gemma+" / 92");
+    assert.equal(await text("#model-muse .explanation p:first-child"),
+      muse+" of 89 correct results arrived within "+seconds+" seconds.");
+    assert.equal(await text("#model-muse dl > div:first-child dd"), "89/92");
+    await fits();
+  }
   await page.selectOption("#deadline","2");
   assert.equal(await first(),"50.0%");
   assert.equal(await page.locator("#rankings details").first().getAttribute("id"),"model-gemma");
@@ -55,8 +90,16 @@ async function check(browser, width) {
   assert.equal(await first(),"58.7%");
   await page.click('[data-mode="time"]');
   assert.equal(await first(),"6.82s");
+  assert(await page.isHidden("#deadline"));
   await page.click('[data-mode="risk"]');
   assert.equal(await first(),"2 / 92");
+  assert(await page.isHidden("#deadline"));
+  await page.click('[data-mode="accuracy"]');
+  assert.equal(await page.inputValue("#deadline"),"3");
+  await page.selectOption("#deadline","-1");
+  assert.equal(await first(),"96.7%");
+  assert.equal(await text("#model-muse .score small"), "89 / 92");
+  assert.doesNotMatch(await text("#model-muse .explanation"),/correct results arrived/);
   await fits();
 
   await page.click('.actions a[href="#phase-1"]');
@@ -69,6 +112,16 @@ async function check(browser, width) {
     assert.match(await text("#chapter"), /Why this approach\?/);
     assert.match(await text("#chapter"), /Limits of the evidence/);
     assert.doesNotMatch(await text("#chapter"), purchaseCopy);
+    if (phase === 1) {
+      assert.match(await text("#chapter h3"), /Gemma 4 26B/);
+      assert.deepEqual(await page.locator("#chapter .table-key dt").allTextContents(),
+        await page.locator("#chapter thead th:not(:first-child)").allTextContents());
+      assert.match(await text("#chapter .table-key"),/63 required an authorized change.*blocked/s);
+      assert.deepEqual(await page.locator("#chapter tbody td").allTextContents(),
+        ["145/174","56/63","13/174","141/174","52/63","20/174","139/174","45/63","8/174","154/174","51/63","14/174"]);
+      assert.match(await text("#chapter caption"),/56 of Gemma’s 145 passes.*29 trials.*13/);
+      assert.match(await text("#chapter .decision"), /Gemma 4 26B.*llama\.cpp.*off.*56\/63.*oMLX.*on.*154\/174.*human approval/);
+    }
     if (phase === 5) {
       await page.click("#chapter summary");
       assert.match(await text("#chapter details"), /3,538 reasoning/);
@@ -77,6 +130,7 @@ async function check(browser, width) {
       assert.match(await text("#chapter"), /M1 Pro measured/);
       assert.match(await text("#chapter"), /M5 Max 36 GB projected/);
     }
+    if (phase === 7) assert.match(await text("#chapter"), /return to mail.*two hours.*real breaks.*4,763 input tokens.*prefill.*3\.72.*6\.76.*6\.92/s);
     await fits();
   }
   await page.click(".pager .button");
@@ -92,14 +146,17 @@ async function check(browser, width) {
     await fits();
   }
   await navigate("methodology");
-  assert.match(await text(".methods"),/GPT-6.3 Astra/);
-  assert.match(await text(".methods"),/8 performance cores and 2 efficiency cores/);
-  await navigate("tokens");
+  assert.equal(await page.locator("#methodology #tokens").count(),1);
+  await page.click('.stats a[href="#tokens"]');
+  await page.waitForURL("**/#tokens");
+  await page.waitForSelector('#navigation a[href="#methodology"][aria-current="location"]',{state:"attached"});
+  assert.equal(await page.locator("#tokens details[open]").count(),0);
   for (const n of ["3,899,470","7,603,365","83,736,986","5,749","3,511","41,342"]) {
     assert((await text("#tokens")).includes(n), "Missing count "+n);
   }
   for (const summary of await page.locator("#tokens summary").all()) await summary.click();
-  assert.equal(await page.locator("#tokens details tbody tr").count(),7);
+  assert.equal(await page.locator("#phase-usage tbody tr").count(),8);
+  assert.equal(await page.locator("#model-usage tbody tr").count(),7);
   await fits();
   await page.click('#tokens a[href="#phase-5"]');
   await page.reload();

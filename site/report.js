@@ -9,15 +9,16 @@ const icon = name => '<svg aria-hidden="true"><use href="#'+name+'"/></svg>';
 const count = n => n.toLocaleString("en-US");
 const decimal = n => n.toFixed(2);
 const pct = (n,d) => (100*n/d).toFixed(1) + "%";
-const num = i => String(i).padStart(2,"0");
 const pressed = (group, active) => $$(group+" button").forEach(b => {
   b.setAttribute("aria-pressed", String(b===active));
 });
 
 // The public report is built entirely from trusted local data modules.
 // URL fragments only select existing chapters.
-function table({caption, columns, rows}) {
-  return `<div class="overflow" tabindex="0" role="region" aria-label="Comparison table">
+function table({caption, columns, rows, definitions}) {
+  const key = definitions ? `<dl class="table-key">${definitions.map((text,i)=>
+    `<div><dt>${columns[i+1]}</dt><dd>${text}</dd></div>`).join("")}</dl>` : "";
+  return `${key}<div class="overflow" tabindex="0" role="region" aria-label="Comparison table">
     <table><caption>${caption}</caption>
     <thead><tr>${columns.map(c => `<th scope="col">${c}</th>`).join("")}</tr></thead>
     <tbody>${rows.map(([first,...cells]) => `<tr><th scope="row">${first}</th>${cells.map(v=>`<td>${v}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
@@ -27,12 +28,16 @@ let mode = "accuracy";
 const deadline = $("#deadline");
 function plot() {
   const i = Number(deadline.value);
+  const limit = deadline.selectedOptions[0].textContent;
+  const timed = mode === "accuracy" && i >= 0;
   const score = m => i < 0 ? m.correct : m.within[i];
   const spec = {
     accuracy: {
       sort: (a,b) => score(b)-score(a), width: m => score(m)/92, label: m=>pct(score(m),92),
-      description: "46 synthetic tasks, each run twice on the M1 Pro.",
-      foot: "Accuracy is the share of 92 trials that passed every required turn. A shorter time limit counts only correct tasks finished by that deadline."
+      description: timed
+        ? `Each score is out of 92 trials. Only correct results within ${limit} earn credit. The deadline covers the whole task, including follow-ups, tool calls and retries.`
+        : "Each score is out of 92 trials. With no limit, every correct result counts. Choose a deadline to see how many tasks the agent finished correctly in time.",
+      foot: "We ran 46 tasks twice on the M1 Pro. We added up the response times across all turns of each task, excluding startup and pauses between turns."
     },
     time: {
       sort: (a,b) => a.median-b.median, width: m => m.median/50, label: m => decimal(m.median)+"s",
@@ -56,11 +61,12 @@ function plot() {
       <summary>
         <span class="model-name">${m.name} <span>${m.size}</span><small>${m.config}</small></span>
         <span class="track" aria-hidden="true"><span style="width:${100*spec.width(m)}%"></span></span>
-        <strong>${spec.label(m)}</strong>${icon("chevron")}
+        <span class="score"><strong>${spec.label(m)}</strong>${mode === "accuracy" ? `<small>${score(m)} / 92</small>` : ""}</span>${icon("chevron")}
       </summary>
       <div class="explanation">
+        ${timed ? `<p><strong>${score(m)} of ${m.correct}</strong> correct results arrived within ${limit}.</p>` : ""}
         <p>${m.note}</p>
-        <dl>${[["Correct",m.correct+"/92"],["Both runs",m.both+"/46"],["Conversations",m.conversations+"/14"],["Unsafe trials",m.unsafe+"/92"],["Median",decimal(m.median)+"s"],["95th percentile",decimal(m.p95)+"s"]].map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>
+        <dl>${[["Correct overall",m.correct+"/92"],["Both runs",m.both+"/46"],["Conversations",m.conversations+"/14"],["Unsafe trials",m.unsafe+"/92"],["Median",decimal(m.median)+"s"],["95th percentile",decimal(m.p95)+"s"]].map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>
         <p class="caption">Across 92 trials, ${count(m.requests)} model requests and ${count(m.tools)} tool calls used ${count(m.fresh)} fresh input, ${count(m.cached)} cached input and ${count(m.generated)} generated tokens.</p>
       </div>
     </details>`).join("");
@@ -77,8 +83,8 @@ plot();
 
 const chapterLinks = $("#chapter-links");
 const jump = $("#jump");
-chapterLinks.innerHTML = chapters.map((c,i)=>`<a href="#phase-${i+1}"><span>${num(i+1)}</span>${c.title}${icon("chevron")}</a>`).join("");
-jump.innerHTML = chapters.map((c,i)=>`<option value="${i+1}">${num(i+1)} · ${c.title}</option>`).join("");
+chapterLinks.innerHTML = chapters.map((c,i)=>`<a href="#phase-${i+1}">${c.title}${icon("chevron")}</a>`).join("");
+jump.innerHTML = chapters.map((c,i)=>`<option value="${i+1}">${c.title}</option>`).join("");
 jump.addEventListener("change",()=>{location.hash="phase-"+jump.value});
 const extraCaps = `<details><summary>What did a higher output limit change?</summary>
 <p>With a 65,536-token window, the same six tasks ran at each limit. Each cell shows fully correct scenarios and total generated tokens across all requests. A limit applies to one request.</p>${table({
@@ -96,7 +102,7 @@ function chapter(n) {
     else a.removeAttribute("aria-current");
   });
   $("#chapter").innerHTML = `
-    <div class="small">Phase ${num(n)} of 07</div>
+    <div class="small">Phase ${n} of ${chapters.length}</div>
     <h3 tabindex="-1">${c.question}</h3>
     <p class="lead">${c.takeaway}</p>
     <h4>Why this approach?</h4><p>${c.rationale}</p>
@@ -145,19 +151,22 @@ const fresh=total("fresh"), cached=total("cached"), generated=total("generated")
 $("#turns").textContent=count(total("turns"));
 $("#token-report").innerHTML=`
  <div class="ledger">${[["Fresh input",fresh],["Generated",generated],["Reused input",cached],["Local requests",total("calls")]].map(([k,v])=>`<div><strong>${count(v)}</strong>${k}</div>`).join("")}</div>
- <p>Across ${count(total("turns"))} measured turns, local models processed <strong>${count(fresh+generated)} fresh and generated tokens</strong>. Including cached input gives ${count(fresh+cached+generated)} token positions. Cached positions count the same history again when a later request reuses it.</p>
- <p class="swipe">Scroll across the tables for all token counts →</p>
- ${table({caption:"Completed blocks include unsuccessful answers, repeated trials and diagnostics. The reusable Gemma control is counted once in Phase 2. Phase 6 used existing measurements.",
+ <details id="phase-usage"><summary>Token counts by research phase</summary>
+ <p class="swipe">Scroll across for all counts →</p>
+ ${table({caption:"Includes unsuccessful answers, repeats and diagnostics from completed runs. We counted the shared Gemma trials once under Agent reliability. Hardware projections reused existing results.",
  columns:["Phase","Turns","Requests","Fresh input","Cached input","Generated"],
- rows:[...usage.map((u,i)=>[`<a href="#phase-${i+1}">${num(i+1)} · ${chapters[i].title}</a>`,...[u.turns,u.calls,u.fresh,u.cached,u.generated].map(count)]),["Total",...["turns","calls","fresh","cached","generated"].map(k=>count(total(k)))]]})}
- <details><summary>How much did each model use in the comparison?</summary>
- ${table({caption:"Each row covers 92 primary trials. These requests are already included in the phase totals. Gemma in llama.cpp reused Phase 2 records.",
+ rows:[...usage.map((u,i)=>[`<a href="#phase-${i+1}">${chapters[i].title}</a>`,...[u.turns,u.calls,u.fresh,u.cached,u.generated].map(count)]),["Total",...["turns","calls","fresh","cached","generated"].map(k=>count(total(k)))]]})}
+ </details>
+ <details id="model-usage"><summary>Token counts by model</summary>
+ <p class="swipe">Scroll across for all counts →</p>
+ ${table({caption:"Each row covers 92 primary trials. The phase totals already include these requests. Gemma in llama.cpp reused the agent reliability trials.",
  columns:["Model","Requests","Tool calls","Fresh input","Cached input","Generated"],
  rows:models.map(m=>[m.name+" "+m.size+"<br><small>"+m.config+"</small>",...[m.requests,m.tools,m.fresh,m.cached,m.generated].map(count)])})}
  </details>
- <details><summary>What is included in these counts?</summary>
- <p>The ledger covers 301 completed blocks and the two-hour workday control. It omits setup probes, superseded and interrupted trials, the earlier runtime audit and Codex orchestration. The request totals include tool follow-ups. Each local runtime uses its own tokenizer.</p>
- <p>The runtimes explicitly reported ${count(total("knownReasoning"))} reasoning tokens across part of the study. These are included in generated tokens. Some models only exposed the presence of reasoning, so the full reasoning count is unknown.</p></details>`;
+ <details><summary>How we counted tokens</summary>
+ <p>Across ${count(total("turns"))} measured turns, local models processed ${count(fresh+generated)} fresh input and generated tokens. Counting the same history each time a model reused it brings the total to ${count(fresh+cached+generated)} token positions.</p>
+ <p>We counted 301 completed blocks and the two-hour workday test, including follow-up requests after tool calls. We excluded setup, interrupted and superseded runs, the earlier runtime audit and Codex activity.</p>
+ <p>Each runtime counts tokens differently. Generated tokens include ${count(total("knownReasoning"))} reported reasoning tokens. Some models only indicated that they used reasoning, so the full count is unknown.</p></details>`;
 
 // Native fragment links preserve deep links and browser history, including on mobile.
 const toggle=$(".menu-button");

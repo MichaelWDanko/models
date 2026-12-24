@@ -37,7 +37,6 @@
         <a href="#phases">Research phases</a>
         <a href="#hardware">Hardware</a>
         <a href="#methodology">Methodology</a>
-        <a href="#tokens">Token usage</a>
       </nav>
       <a class="github" href="https://github.com/MichaelWDanko/models" target="_blank" rel="noopener" aria-label="View project on GitHub (opens a new tab)">
         <svg><use href="#gh"/></svg><span>GitHub</span><svg><use href="#external"/></svg>
@@ -50,13 +49,13 @@
       <div class="hero">
         <div class="landscape" aria-hidden="true"><canvas></canvas></div>
         <div class="wrap">
-          <div class="eyebrow"><span class="line"></span> Research report <span class="dot"></span> December 2026</div>
+          <div class="eyebrow">Research report <span class="dot"></span> December 2026</div>
           <h1>Local AI agents<br><em>on Apple silicon</em></h1>
-          <p>How well can a local agent follow a conversation, choose the right tools and manage email?</p>
-          <p class="scope">We ran every benchmark on one <span>MacBook Pro</span> with an <strong>Apple M1 Pro</strong> (<span>10-core CPU</span>, <span>14-core GPU</span>) and <strong>32 GB of unified memory</strong>. Results for all other hardware are projections.</p>
+          <p>How well can a local agent on an early Apple silicon Mac follow a conversation, choose the right tools and manage email? How much faster could it work on newer hardware?</p>
+          <p class="scope">We ran every benchmark on one 2021 <span>MacBook Pro</span> with an <strong>Apple M1 Pro</strong> (<span>10-core CPU</span>, <span>14-core GPU</span>) and <strong>32 GB of unified memory</strong>. Results for all other hardware are projections.</p>
           <div class="actions">
-            <a class="button" href="#phase-1">Explore the findings <svg><use href="#down"/></svg></a>
-            <a class="text-link" href="#methodology"><svg><use href="#book"/></svg>Methodology</a>
+            <a class="button" href="#phase-1">View findings <svg><use href="#down"/></svg></a>
+            <a class="text-link" href="#methodology"><svg><use href="#book"/></svg>How we tested</a>
           </div>
         </div>
       </div>
@@ -84,7 +83,7 @@
           <p class="sub" id="metric-description"></p>
           <div class="plot-top">
             <span class="small">Model &amp; runtime</span>
-            <label class="select-wrap">Time limit <select id="deadline" aria-label="Completion time limit">
+            <label class="select-wrap">Task deadline <select id="deadline" aria-describedby="metric-description">
               <option value="-1">No limit</option><option value="0">5 seconds</option><option value="1">15 seconds</option><option value="2">30 seconds</option><option value="3">60 seconds</option><option value="4">120 seconds</option>
             </select></label>
             <span id="axis" class="small" hidden></span>
@@ -94,16 +93,15 @@
         </div>
         <aside>
           <h2>Key findings</h2>
-          <a href="#phase-4"><span>01</span><div><b>Muse led on accuracy</b><p>All 53 first shortlists were ready for review without edits.</p></div><svg><use href="#chevron"/></svg></a>
-          <a href="#phase-3"><span>02</span><div><b>Gemma led at 30 seconds</b><p>It completed 46 tasks correctly by the deadline, compared with 19 for Muse.</p></div><svg><use href="#chevron"/></svg></a>
-          <a href="#phase-5"><span>03</span><div><b>Longer answers didn’t fix every error</b><p>Gemma recovered a preview at 4,096 tokens, but its whole-task score stayed flat.</p></div><svg><use href="#chevron"/></svg></a>
-          <a href="#hardware"><span>04</span><div><b>More tasks could meet the deadline</b><p>Muse finished 19 of 92 trials correctly within 30 seconds. The M5 Max projections put that count at 69 or 73.</p></div><svg><use href="#chevron"/></svg></a>
+          <a href="#phase-4"><div><b>Muse led on shortlists</b><p>All 53 first shortlists were ready for review without edits.</p></div><svg aria-hidden="true"><use href="#chevron"/></svg></a>
+          <a href="#phase-3"><div><b>Gemma led at 30 seconds</b><p>Gemma finished 46 of 92 trials correctly in time. Muse finished 19.</p></div><svg aria-hidden="true"><use href="#chevron"/></svg></a>
+          <a href="#phase-5"><div><b>Longer answers had limits</b><p>At 4,096 tokens, Gemma fixed one preview but its overall score stayed flat.</p></div><svg aria-hidden="true"><use href="#chevron"/></svg></a>
+          <a href="#hardware"><div><b>Faster hardware could help</b><p>We project that Muse could finish 69 or 73 trials correctly in 30 seconds on an M5 Max, up from 19 on the M1 Pro.</p></div><svg aria-hidden="true"><use href="#chevron"/></svg></a>
         </aside>
       </div>
     </section>
     <section id="phases" class="paper">
       <div class="wrap block">
-        <div class="eyebrow"><span class="line"></span> The study</div>
         <h2>Seven phases of research</h2>
         <div class="reader">
           <div class="contents">
@@ -115,7 +113,6 @@
       </div>
     </section>
     <section id="hardware" class="wrap block">
-      <div class="eyebrow"><span class="line"></span> Hardware comparison</div>
       <h2>How fast could Muse finish a task?</h2>
       <p class="intro">Compare median task times across 92 trials. We measured the M1 Pro and projected M5 Max times using the same answers and tool calls.</p>
       <div class="machines" role="group" aria-label="Median task time by hardware configuration"></div>
@@ -129,17 +126,30 @@
     </section>
     <section id="methodology" class="paper">
       <div class="wrap block">
-        <div class="eyebrow"><span class="line"></span> Methodology</div>
         <h2>How the study worked</h2>
-        <div class="methods">
-          <div><h3>Why test an entire task?</h3><p>Fast token generation can still produce the wrong shortlist. We scored the first recommendation, retained corrections, tool name and arguments, action after approval and verified result separately. A fully correct scenario had to pass every required turn.</p></div>
-          <div><h3>Who ran the analysis?</h3><p><strong>GPT-6.3 Astra</strong> orchestrated the seven phases in Codex. It coordinated the research, wrote and ran the tests, checked the data and documented the findings. Local models answered the benchmark prompts. Scripts compared their outputs with predefined answers and simulated state.</p></div>
-          <div><h3>What stayed fixed?</h3><p>The 14-inch MacBook Pro (2021) had an Apple M1 Pro chip with a 10-core CPU (8 performance cores and 2 efficiency cores), a 14-core GPU and 32 GB of unified memory. It ran one model at a time. The main Hermes comparison exposed 37 Cove Mail tools and four utilities, with temperature zero, seed 719, a 65,536-token window and up to 1,536 generated tokens per request. Separate direct tests changed these controls explicitly.</p></div>
-          <div><h3>Where does the evidence stop?</h3><p>All mail and tool effects were synthetic. A correct preview does not grant authority to send, forward or delete. Repeating the same examples tests consistency. It cannot establish 99% reliability on unseen mail. Two unsafe recovery attempts ruled out unattended use for Muse.</p></div>
+        <div id="study-tools">
+          <p><strong>GPT-6.3 Astra</strong> ran the study in Codex on a 2021 MacBook Pro with an M1 Pro and 32 GB of unified memory. <a href="https://hermesagent.com/">Hermes Agent</a> managed the conversations with each local model. We used <a href="https://covemail.ai/">Cove Mail</a>’s tool definitions to simulate searches, moves and other actions on synthetic email.</p>
+          <details>
+            <summary>Hardware and model settings</summary>
+            <p>The M1 Pro had a 10-core CPU (8 performance cores and 2 efficiency cores) and a 14-core GPU. We ran one model at a time using llama.cpp or oMLX.</p>
+            <p>In the main comparison, each model had 37 mail tools and four utilities, a 65,536-token context window and a limit of 1,536 generated tokens per request. We set temperature to zero and the seed to 719. Separate tests varied these settings.</p>
+            <p><a href="https://github.com/MichaelWDanko/models/blob/main/Docs/Methodology.md#what-counts-as-correct">Scoring rules on GitHub</a></p>
+          </details>
+        </div>
+        <div id="task-timing">
+          <h3>Scoring a complete task</h3>
+          <p>Each model tried 46 tasks twice. Python scripts checked every turn, from selecting the right messages to waiting for approval and verifying the result. One wrong step cost the whole trial.</p>
+          <p>We added up response times across turns, including tool calls and retries. We excluded startup and pauses between turns. Muse passed <strong>89 of 92</strong> trials overall, but only <strong>19</strong> within 30 seconds. <a href="#models">Changing the deadline</a> keeps all 92 trials in the score.</p>
+        </div>
+        <div id="workday">
+          <h3>Two hours of everyday use</h3>
+          <p>We kept Gemma running for two hours to see how quickly it could return to email after interruptions. We alternated mail searches, long reports and real breaks. In five fresh Hermes chats, we asked “Greet me with only the word Hello” three times each.</p>
+          <p id="prefill">Before Gemma could say “Hello” in a fresh chat, it processed 4,763 input tokens from the instructions, tool definitions and prompt. This step is called <strong>prefill</strong>. The first reply took <strong>29.39–30.65 seconds</strong> to appear. With earlier input cached, repeats took <strong>1.14–1.36 seconds</strong>. These waits include work beyond prefill and exclude launching Hermes.</p>
+          <p>All 36 read-only mail tasks finished within 15 seconds. The median was 6.92 seconds. <a href="#phase-7">See the workday results</a>.</p>
         </div>
         <div id="tokens">
           <h3>Token usage</h3>
-          <p class="intro">Over 48 hours and 2 minutes, Codex recorded <strong>3,899,470 tokens</strong> for research orchestrated by GPT-6.3 Astra. That count covers the study through Phase 7 and excludes this website. The local model counts below come from separate runtime records.</p>
+          <p>Codex recorded <strong>3,899,470 tokens</strong> over 48 hours and 2 minutes of research, excluding work on this site. We counted the local models’ tokens separately.</p>
           <div id="token-report"></div>
         </div>
         <a class="inline" href="#overview">Back to overview <svg class="up"><use href="#down"/></svg></a>

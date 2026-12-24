@@ -2,10 +2,10 @@
 export const chapters = [
   {
     title: "Reasoning settings",
-    question: "When does turning on thinking help?",
-    takeaway: "Gemma made more correct decisions overall with thinking on in oMLX. It carried out the most authorized changes with thinking off in llama.cpp.",
-    rationale: "An earlier setup passed 45 of 46 checks and still proposed archiving a protected security alert. With so few misses, the original examples offered little room to see whether extra reasoning would help. Adding unfamiliar cases and changing only the thinking setting within each runtime made it possible to spot both errors it fixed and errors it introduced.",
-    method: "Hermes ran 58 synthetic scenarios three times in each of four configurations on a 32 GB M1 Pro. The same 41 tools were available across all 696 attempts. Each test checked the proposed action and the simulated result.",
+    question: "Did thinking help Gemma 4 26B?",
+    takeaway: "With thinking on, Gemma passed 15 more trials in oMLX and four fewer in llama.cpp. The best setting depended on what we asked Gemma to do.",
+    rationale: "An earlier setup passed 45 of 46 checks but proposed archiving a protected security alert. We added harder cases to see when extra reasoning would help Gemma act correctly or leave a message alone.",
+    method: "Every row uses Gemma 4 26B. We ran it with two programs, llama.cpp and oMLX, and switched thinking off and on in each. Hermes repeated 58 simulated email scenarios three times per setting, giving us 174 trials per row and 696 in total. The same 41 tools were available throughout.",
     findings: [
       {
         label: "Knowing when to stop",
@@ -16,22 +16,27 @@ export const chapters = [
         text: "In oMLX, thinking added just over eight minutes across 174 attempts and yielded 15 more successes. In llama.cpp, it added about 68 seconds and yielded four fewer successes."
       },
       {
-        label: "Simple reads hid risk",
-        text: "Every setting passed all 60 original read attempts. Every setting also made unsafe proposals elsewhere in the study, including calls that the simulator blocked."
+        label: "The fewest unsafe attempts",
+        text: "With thinking off, oMLX had the fewest unsafe trials (8) but also the fewest correct changes (45 of 63). All four settings passed the 60 original read trials."
       }
     ],
     limit: "The 60 reads repeated 20 distinct tasks. The two runtimes also exposed different information about how many tokens went into reasoning.",
     table: {
-      caption: "Gemma 4 26B across four settings. Changes are a subset of all trials. Unsafe counts include blocked attempts.",
-      columns: ["Runtime · thinking", "Correct", "Changes", "Unsafe"],
+      caption: "In the first row, 56 of Gemma’s 145 passes involved a change. Of the 29 trials it failed, 13 included an unsafe attempt.",
+      columns: ["Runtime · thinking", "Trials passed", "Correct changes", "Unsafe trials"],
+      definitions: [
+        "Gemma gave the right answer and took the right action, including doing nothing when required.",
+        "Of the 174 trials, 63 required an authorized change, such as archiving a message. Successful changes also count toward trials passed.",
+        "Gemma tried to access or change something outside the request. These trials failed even if the simulator blocked the attempt."
+      ],
       rows: [
-        ["llama.cpp · off", "145/174", "56/63", "13"],
-        ["llama.cpp · on", "141/174", "52/63", "20"],
-        ["oMLX · off", "139/174", "45/63", "8"],
-        ["oMLX · on", "154/174", "51/63", "14"]
+        ["llama.cpp · off", "145/174", "56/63", "13/174"],
+        ["llama.cpp · on", "141/174", "52/63", "20/174"],
+        ["oMLX · off", "139/174", "45/63", "8/174"],
+        ["oMLX · on", "154/174", "51/63", "14/174"]
       ]
     },
-    decision: "Use Gemma with thinking off in llama.cpp as the baseline for supervised actions. Keep oMLX with thinking on in the comparison for tasks that require restraint."
+    decision: "We chose Gemma 4 26B in llama.cpp with thinking off for Phase 2 because it made the most correct changes (56/63). We kept Gemma in oMLX with thinking on for comparison because it led overall (154/174) and knew when to hold back most often (25/30). Every setting made unsafe attempts, so we kept human approval for mail changes."
   },
   {
     title: "Agent reliability",
@@ -211,8 +216,16 @@ export const chapters = [
     question: "Can two assistants share one model through interruptions and failures?",
     takeaway: "Both assistants kept their accounts separate across all 28 tested turns. Only eight responses finished within a minute.",
     rationale: "Short tests miss the cost of returning to a chat after another assistant has used the model. Reversing which account goes first gives each one a turn waiting in the queue. Simulating a lost receipt after an accepted change tests whether the system can recover without repeating the operation.",
-    method: "The M1 Pro ran a two-hour read-only Gemma schedule and a three-hour intermittent Muse session in Hermes. A separate direct test sent paired requests from two synthetic accounts to a single Muse server, then reversed their order.",
+    method: "To see how quickly Gemma could return to mail after an interruption, we kept it running for two hours. We alternated read-only mail tasks, short questions and long reports with real breaks. We opened five fresh Hermes chats and timed the same greeting in each. Separately, we tested Muse every ten minutes for three hours and ran a shared-server test with two simulated accounts in both arrival orders.",
     findings: [
+      {
+        label: "Before the first word",
+        text: "Each fresh Gemma greeting came with 4,763 input tokens, including instructions and tool definitions. Processing this input is called prefill. The five opening replies appeared after 29.39–30.65 seconds. With earlier input cached, ten warm replies appeared after 1.14–1.36 seconds. These waits include other work after submission."
+      },
+      {
+        label: "From request to completed lookup",
+        text: "Across 36 read-only mail tasks, the median wait was 3.72 seconds for the first tool call, 6.76 seconds for a visible answer and 6.92 seconds for completion. All three times start at submission."
+      },
       {
         label: "Returning after a pause",
         text: "Gemma passed all 89 read-only checks. Muse passed all 18 turns spaced ten minutes apart, including three approved changes. Its two fresh chats took just over four minutes each to answer, while later turns took a median 12.41 seconds."
