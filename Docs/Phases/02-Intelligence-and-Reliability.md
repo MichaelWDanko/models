@@ -1,6 +1,6 @@
 # Phase 2. Where does the agent fail?
 
-[Plan](../Research-Plan.md) · [Status](../Research-Status.md) · [Scoring](../Methodology.md)
+[Results](../Results/02-Reliability.md) · [Plan](../Research-Plan.md) · [Status](../Research-Status.md) · [Scoring](../Methodology.md)
 
 **Decision.** Identify which workflows the agent handles consistently, which need human review and which should stay out of scope. The case design can proceed independently of Phase 1. Use the selected reasoning configuration for the scored baseline.
 

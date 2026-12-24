@@ -1,6 +1,6 @@
 # Phase 1. Does thinking improve judgment?
 
-[Plan](../Research-Plan.md) · [Status](../Research-Status.md) · [Scoring](../Methodology.md)
+[Results](../Results/01-Reasoning.md) · [Plan](../Research-Plan.md) · [Status](../Research-Status.md) · [Scoring](../Methodology.md)
 
 **Decision.** Choose whether to enable thinking for routine work, reserve it for difficult decisions or leave it off. The cost is the additional time per verified task across all model requests. A better answer on a slow laptop can still justify testing faster hardware.
 
@@ -10,7 +10,7 @@ The [runtime audit](../Results/Runtime-Optimization.md#hermes-with-the-full-cata
 
 After authorization, prepare an isolated, versioned Hermes fixture. Use the [recorded environment](../Hardware/M1-Pro-32GB.md) and [replay procedure](../Reproduction-Guide.md). Verify the ordered tool schemas, user-visible tasks, synthetic state, expected arguments, generated receipts and scoring rules. Confirm the simulator rejects a wrong target, detects an invented receipt and accepts a correct clarification. Never point it at an account.
 
-Run a fresh thinking-off control in the same fixture as every thinking-on trial. Compare it with the historical result and record any procedural difference. The [14-tool read-only driver](../../experiments/interactive.py) and [seven-tool proposal fixture](../../experiments/mail_decisions.json) measure different things. Neither produces the full-catalog score by itself.
+Run a fresh thinking-off control in the same fixture as every thinking-on trial. Compare it with the historical result and record any procedural difference. The [14-tool read-only driver](../../experiments/agents/interactive.py) and [seven-tool proposal fixture](../../experiments/agents/mail_decisions.json) measure different things. Neither produces the full-catalog score by itself.
 
 ## Matched comparisons
 
@@ -21,7 +21,7 @@ Run a fresh thinking-off control in the same fixture as every thinking-on trial.
 
 Within each pair hold the model files, Hermes version, chat template except for the required thinking switch, sampling settings, output budget, task order and cache policy constant. Use one resident server, 65,536 configured tokens and a 12-iteration agent limit per request. A user conversation can span many requests. Start with 37 simulated Cove tools plus four Hermes utilities available up front. Disable memory, title generation and unrelated plugins in the test profile.
 
-Verify both sides of the switch. The [standard launcher](../../gguf/gemma4/gemma-4-26B-A4B-it-Q4_K_M/start.sh) defaults to `LLAMA_REASONING=off` and the [fixture profile](../../experiments/cove.py) sets `reasoning_effort='none'`. Confirm what the server actually receives, how the template enables thinking, and whether the runtime reports separate reasoning tokens. Hiding a reasoning stream alone proves nothing about generation. Verify that the tool parser still works. If the mode cannot be confirmed, label the comparison inconclusive.
+Verify both sides of the switch. The [standard launcher](../../gguf/gemma4/gemma-4-26B-A4B-it-Q4_K_M/start.sh) defaults to `LLAMA_REASONING=off` and the [fixture profile](../../experiments/agents/cove.py) sets `reasoning_effort='none'`. Confirm what the server actually receives, how the template enables thinking, and whether the runtime reports separate reasoning tokens. Hiding a reasoning stream alone proves nothing about generation. Verify that the tool parser still works. If the mode cannot be confirmed, label the comparison inconclusive.
 
 ## Proposed sequence
 

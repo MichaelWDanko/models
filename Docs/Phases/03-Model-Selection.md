@@ -1,6 +1,6 @@
 # Phase 3. Which model should run the agent?
 
-[Plan](../Research-Plan.md) · [Status](../Research-Status.md) · [Earlier screening](../Results/Runtime-Optimization.md#other-models-and-decision-methods)
+[Results](../Results/03-Model-Selection.md) · [Plan](../Research-Plan.md) · [Status](../Research-Status.md) · [Earlier screening](../Results/Runtime-Optimization.md#other-models-and-decision-methods)
 
 **Decision.** Select the strongest dependable model within each realistic memory and time budget. Use the Phase 1 control and Phase 2 tasks. A model folder only identifies a candidate.
 

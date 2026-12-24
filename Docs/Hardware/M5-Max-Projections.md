@@ -1,5 +1,7 @@
 # M5 Max Mac Studio scenarios
 
+[December 23 price review and whole-workflow projections](../Results/06-Hardware.md)
+
 **Planning assumptions recorded December 21, 2026.** No project workloads have been measured on an M5 Max. These scenarios explain what to test before spending more. The baseline is [keeping the existing M1 Pro](M1-Pro-32GB.md).
 
 ## Purchase comparisons
@@ -17,7 +19,7 @@ Start with the 36 GB and 64 GB options. They differ in GPU configuration as well
 
 ## Community measurements
 
-The [audit](../../BENCHMARKS.md#memory-limits-after-restart) collected three oMLX submissions for `gemma-4-26b-a4b-it-4bit` with a 4,096-token input. Each link identifies one submission. The final column divides 500 by the reported generation rate.
+The [audit](../Runtime-Audit/BENCHMARKS.md#memory-limits-after-restart) collected three oMLX submissions for `gemma-4-26b-a4b-it-4bit` with a 4,096-token input. Each link identifies one submission. The final column divides 500 by the reported generation rate.
 
 | Hardware | oMLX | Input tokens/s | Generated tokens/s | First token | Estimated 500 extra tokens |
 |---|---|---:|---:|---:|---:|
@@ -27,4 +29,4 @@ The [audit](../../BENCHMARKS.md#memory-limits-after-restart) collected three oML
 
 Versions differ. Exact model files, cache settings and host enclosures are unverified. These observations suggest a benefit for processing fresh prompts and generating additional tokens. They cannot rank the two M5 Max systems for Hermes.
 
-If four requests each generate 500 additional tokens, generation alone would add about 60 seconds at 33.3 tokens/s or 19–21 seconds at the two reported M5 Max rates. That is an illustration. Phase 1 must establish actual token counts, changes in retries and any improvement in judgment. [Phase 6](../Phases/06-Hardware-and-Value.md) compares measured complete workflows.
+If four requests each generate 500 additional tokens, generation alone would add about 60 seconds at 33.3 tokens/s or 19–21 seconds at the two reported M5 Max rates. That is an illustration. The [generation trial](../Results/05-Capacity.md) reports actual usage and changed decisions. [Phase 6](../Results/06-Hardware.md) applies rate scenarios to measured workflows.

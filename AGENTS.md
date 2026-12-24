@@ -1,10 +1,19 @@
 # Agents guide for this repo
 
-This project evaluates how effectively locally hosted agents answer questions, follow conversations and use tools. It also provides the model launchers and synthetic experiments needed to compare configurations. Keep it safe to publish publicly.
+This repository is a personal playground for testing local models, runtimes and agents on Apple silicon. Its largest project is the published seven-phase agent study. Keep both the playground and the research safe to publish.
 
-For research, read the [current status](Docs/Research-Status.md) and [seven-phase plan](Docs/Research-Plan.md) first. Respect the recorded pause and the user's current instructions. A written protocol alone does not start a phase.
+## Model experimentation and structured research
+
+- Treat new launchers as independent experiments unless a research protocol includes them. A launcher implies neither a benchmark result nor a recommendation.
+- When adding a launcher, update the inventory and helpers below. Leave frozen inputs, scorecards and the interactive report unchanged. Record study participation in the relevant research records.
+- Apply the safety, resource and privacy rules below to both activities.
+- Before research, read the [current status](Docs/Research-Status.md) and [seven-phase plan](Docs/Research-Plan.md). Follow the user's current instructions and any active pause. A written protocol alone does not start a phase.
+- Keep project Markdown in `Docs/` except for the root README and this guide. The [runtime audit](Docs/Runtime-Audit/) predates the seven-phase study.
 
 ## Core patterns
+
+- For a contributor run, follow [Run benchmarks](Docs/Run-Benchmarks.md) and the [run skill](.agents/skills/run-mac-benchmarks/SKILL.md). Use `./benchmark` for supported workloads. Keep the frozen research inputs intact.
+- For a contribution, follow [Contributing](Docs/CONTRIBUTING.md) and the [sharing skill](.agents/skills/share-benchmark-results/SKILL.md). Validate only the aggregate with `./benchmark preview PATH`. Sharing externally requires explicit authorization.
 
 - One model per folder.
   - Each model lives in its own subfolder inside the family folder.
@@ -70,8 +79,8 @@ Current examples:
 
 - `README.md`
 - `AGENTS.md`
-- `Docs/`, `OBJECTIVES.md`, `FINDINGS.md` and `BENCHMARKS.md`
-- `experiments/` source, offline tests and synthetic inputs
+- `Docs/`
+- [Experiment packages](experiments/README.md) and synthetic inputs, with offline tests in `experiments/tests/`
 - `status_check_all_models.sh`
 - `stop_all_models.sh`
 - `mlx/**/start.sh`
@@ -112,12 +121,17 @@ Guidelines:
 3. Update the README and this guide if the layout changes.
 4. When authorized to commit, use a conventional commit message. Publishing requires separate authorization.
 
+## Experiment layout
+
+- Follow the [package guide](experiments/README.md). Use package imports and run individual drivers from the repository root with `python3 -B -m experiments.<package>.<module>`.
+- When moving modules, check subprocess calls, isolated fixture copies, recipe inputs, both manifests in `Docs/Benchmarks/` and reproduction commands. Verify with `./benchmark self-test` and keep published measurements intact.
+
 ## Local inference optimization
 
-- Use this repository as the project root. For the runtime audit, see [OBJECTIVES.md](OBJECTIVES.md) for decisions, [FINDINGS.md](FINDINGS.md) for operating guidance and [BENCHMARKS.md](BENCHMARKS.md) for evidence and reproduction. The April [plan](OPTIMIZE_PLAN.md) is historical. Keep the existing model layout and stable commands.
+- Use this repository as the project root. For the runtime audit, see [OBJECTIVES.md](Docs/Runtime-Audit/OBJECTIVES.md) for decisions, [FINDINGS.md](Docs/Runtime-Audit/FINDINGS.md) for operating guidance and [BENCHMARKS.md](Docs/Runtime-Audit/BENCHMARKS.md) for evidence and reproduction. The April [plan](Docs/Runtime-Audit/OPTIMIZE_PLAN.md) is historical. Keep the existing model layout and stable commands.
 - Optimize for correct completion, fresh tool results, visible latency, memory headroom and low operating effort on a working Mac. Test a single resident model first. Challenge prior recommendations, compare alternatives on equivalent tasks and separate model, runtime, orchestration, hardware and test limitations.
 - Before testing, check the running services, model identity, power, pressure, swap deltas and disk. Inspect unfamiliar scripts. Use only synthetic inputs, offline loopback inference and temporary test state. Preserve existing caches and unrelated workloads. Never stop a preexisting server without specific permission. Restore initial service state after testing.
 - Keep Codex, primary Hermes and Cove Mail GPT on ChatGPT. Isolate test agents at the OS level, block external actions and private paths, and validate tool arguments independently. No live mail, personal data, credentials, private transcripts or raw traces in the repository.
 - Controlled local tests, temporary installations from official sources, isolated profiles and additional validated launchers are authorized. Experimental weights must come from Hugging Face with checked publisher, revision, license and format. No remote code or new license acceptance. Inventory downloads separately. Remove only this investigation’s temporary assets after recording results. Ask before changing preexisting models, launchers, configuration, services or layout.
-- Use the memory gates in [FINDINGS.md](FINDINGS.md) before large loads. Critical pressure, uncontrolled paging, stalled monitoring or usability problems end the trial. Do not weaken limits to get a pass.
+- Use the memory gates in [FINDINGS.md](Docs/Runtime-Audit/FINDINGS.md) before large loads. Critical pressure, uncontrolled paging, stalled monitoring or usability problems end the trial. Do not weaken limits to get a pass.
 - For each experiment record the question, baseline, controlled change, versions, actual input, repeat count, timing, cache counters, resources, independently checked outcome and limitations. Follow the [research documentation guide](Docs/README.md#keeping-the-record-current). Change this guide only when operating rules change. Commit only with explicit authorization, following the conventions above.

@@ -1,6 +1,6 @@
 # Phase 6. Which M5 Max is worth buying?
 
-[Plan](../Research-Plan.md) · [Status](../Research-Status.md) · [Price scenarios and community data](../Hardware/M5-Max-Projections.md)
+[Results](../Results/06-Hardware.md) · [Plan](../Research-Plan.md) · [Status](../Research-Status.md) · [Price scenarios and community data](../Hardware/M5-Max-Projections.md)
 
 **Decision.** Keep the M1 Pro or choose the least expensive M5 Max configuration that meets the workflow requirements. Compare 36, 48, 64 and 128 GB. The Ultra line is outside the study.
 

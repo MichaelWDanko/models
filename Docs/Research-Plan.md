@@ -4,7 +4,7 @@ The purchase decision depends on two measurements taken together. How often can 
 
 Start with Hermes and Cove Mail as a concrete test of judgment, conversation and tool use. Include other everyday assistants as the study progresses. Feature development and code generation carry no weight in the primary score.
 
-[Status and authorization](Research-Status.md) · [Scoring](Methodology.md) · [Existing evidence](Results/Runtime-Optimization.md)
+[All seven results](Research-Status.md) · [Recommendations](Recommendations.md) · [Scoring](Methodology.md) · [Existing evidence](Results/Runtime-Optimization.md)
 
 | Phase | Question | Proposed comparison | Decision |
 |---|---|---|---|
@@ -12,7 +12,7 @@ Start with Hermes and Cove Mail as a concrete test of judgment, conversation and
 | [2. Intelligence and reliability](Phases/02-Intelligence-and-Reliability.md) | Where does the agent lose context or act incorrectly? | Unseen tasks, corrections, changed data and repeated trials | Which workflows require review |
 | [3. Model selection](Phases/03-Model-Selection.md) | Which models handle those workflows best? | Common synthetic tasks, tools and time budgets across candidates | Which models merit deeper testing |
 | [4. Agent orchestration](Phases/04-Agent-Orchestration.md) | Can a different sequence of decisions prevent errors? | Direct calls, classification per record and validation before acting | Which design earns its added cost |
-| [5. Model size and memory](Phases/05-Model-Size-and-Memory.md) | What additional capability does more memory enable? | Precision, model size, context and placement under controlled load | Minimum working memory for each finalist |
+| [5. Model size and memory](Phases/05-Model-Size-and-Memory.md) | What additional capability does more memory enable? | Precision, model size, placement, 32K–256K capacity versus use and 1,536–16,384 output allowances | Minimum working memory for each finalist |
 | [6. Hardware and value](Phases/06-Hardware-and-Value.md) | Which M5 Max tier earns its premium? | Same configuration first, then the best viable setup per machine | Keep the M1 Pro or choose a Studio tier |
 | [7. Real-world autonomy](Phases/07-Real-World-Autonomy.md) | Does the recommendation hold over a workday? | Single and concurrent assistants under interruptions and failures | Tasks suitable for independent use, supervision or escalation |
 

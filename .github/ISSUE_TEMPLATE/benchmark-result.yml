@@ -1,0 +1,26 @@
+name: Mac benchmark result
+description: Share one completed benchmark from an Apple silicon Mac.
+title: "[Benchmark] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for testing. Give the issue a short title with the workload and chip, for example `[Benchmark] cache on M1 Pro`.
+        Run `./benchmark preview PATH` on your local public.json. Paste just the JSON below.
+        Your GitHub identity and submission will be visible to readers of this repository.
+        [How to contribute](https://github.com/MichaelWDanko/models/blob/main/Docs/CONTRIBUTING.md)
+  - type: textarea
+    id: result
+    attributes:
+      label: Validated aggregate
+      description: One JSON object only. Leave out logs, screenshots, file paths, profiles, messages, tool definitions and attachments.
+      render: json
+    validations:
+      required: true
+  - type: checkboxes
+    id: reviewed
+    attributes:
+      label: Review before sharing
+      options:
+        - label: I ran the original workload on my Mac, checked the preview and am comfortable sharing these hardware details and results.
+          required: true

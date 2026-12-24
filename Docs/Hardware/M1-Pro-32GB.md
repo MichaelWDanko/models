@@ -23,14 +23,14 @@ This record identifies the December 2026 audit configuration. Use it to distingu
 | Processing | One slot, batch 1,024, microbatch 256, prompt caching and continuous batching, Jinja | One request at a time, separate temporary prompt storage |
 | Contact point | Daily [launcher](../../gguf/gemma4/gemma-4-26B-A4B-it-Q4_K_M/start.sh) serves `http://127.0.0.1:8082/v1`. The isolated driver uses 19856. | Isolated loopback service. The regular [26B MLX launcher](../../mlx/gemma4/gemma-4-26b-a4b-it-4bit/start.sh) uses MLX-LM, a different server. |
 
-The GGUF revision comes from the [historical comparison](../../BENCHMARKS.md#2026-12-19--phase-two). The MLX revision identifies the downloaded snapshot. Verify the actual files for a new run. Do not infer identical model outputs across templates, packaging and runtimes.
+The GGUF revision comes from the [historical comparison](../Runtime-Audit/BENCHMARKS.md#2026-12-19--phase-two). The MLX revision identifies the downloaded snapshot. Verify the actual files for a new run. Do not infer identical model outputs across templates, packaging and runtimes.
 
 ## Hermes settings for the full catalog
 
-The [December 21 trial](../../BENCHMARKS.md#full-cove-mail-catalog-through-hermes) used Hermes source checkout `364f6582025`, custom Chat Completions, 12 agent iterations, reasoning off, title generation and memory off. Temporary homes used a stable path with fresh session state. The test isolated the Cove toolset from private instructions, skills and unrelated plugins.
+The [December 21 trial](../Runtime-Audit/BENCHMARKS.md#full-cove-mail-catalog-through-hermes) used Hermes source checkout `364f6582025`, custom Chat Completions, 12 agent iterations, reasoning off, title generation and memory off. Temporary homes used a stable path with fresh session state. The test isolated the Cove toolset from private instructions, skills and unrelated plugins.
 
 Discovery presented `tool_search`, `tool_describe` and `tool_call`. The direct condition set `tools.tool_search.enabled` to the string `"off"`. This disabled deferred discovery and presented all available definitions. The simulator used 37 cached Cove definitions and four utilities. Live permissions may yield a different set.
 
-The [earlier read-only experiments](../../BENCHMARKS.md#2026-12-20--hermes-and-synthetic-mail) identified Hermes 1.0.6, Python 3.14.9 and configuration revision 59. Keep the iteration limit and catalog specific to the workload being reproduced.
+The [earlier read-only experiments](../Runtime-Audit/BENCHMARKS.md#2026-12-20--hermes-and-synthetic-mail) identified Hermes 1.0.6, Python 3.14.9 and configuration revision 59. Keep the iteration limit and catalog specific to the workload being reproduced.
 
 [Runtime results](../Results/Runtime-Optimization.md) · [Reproduction guide](../Reproduction-Guide.md)

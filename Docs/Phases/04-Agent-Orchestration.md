@@ -1,6 +1,6 @@
 # Phase 4. Can the agent avoid mistakes by changing how it works?
 
-[Plan](../Research-Plan.md) · [Status](../Research-Status.md) · [Earlier selection test](../../BENCHMARKS.md#local-model-decisions-for-cove-mail)
+[Results](../Results/04-Review.md) · [Plan](../Research-Plan.md) · [Status](../Research-Status.md) · [Earlier selection test](../Runtime-Audit/BENCHMARKS.md#local-model-decisions-for-cove-mail)
 
 **Decision.** Choose the simplest sequence of steps that reliably performs each workflow. The earlier 23/24 selection result covered identification only. Test the whole path through simulated execution.
 
