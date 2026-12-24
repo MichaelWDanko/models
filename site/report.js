@@ -21,10 +21,10 @@ const current = $("main > section").id;
 const base = current === "overview" ? "./" : "../";
 const pages = [
   ["overview", "", "Overview"],
+  ["methodology", "methodology/", "Methodology"],
   ["models", "comparison/", "Models"],
   ["phases", "research/", "Research phases"],
   ["hardware", "hardware/", "Hardware"],
-  ["methodology", "methodology/", "Methodology"],
   ["conclusion", "conclusion/", "Conclusion"]
 ];
 

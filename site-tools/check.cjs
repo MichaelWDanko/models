@@ -3,7 +3,7 @@ const assert = require("node:assert/strict");
 const {chromium, webkit} = require("playwright");
 const base = new URL(process.argv[2] || "http://127.0.0.1:18647/");
 if (!base.pathname.endsWith("/")) base.pathname += "/";
-const routes = {overview:"./", models:"comparison/", phases:"research/", hardware:"hardware/", methodology:"methodology/", conclusion:"conclusion/"};
+const routes = {overview:"./", methodology:"methodology/", models:"comparison/", phases:"research/", hardware:"hardware/", conclusion:"conclusion/"};
 const route = id => new URL(routes[id], base).href;
 const purchaseCopy = /\$\s*\d|\b(?:prices?|pricing|buy|buying|purchase|upgrade|premium|keep the (?:M1 Pro|existing Mac))\b/i;
 
