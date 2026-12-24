@@ -57,7 +57,7 @@ $("header").innerHTML = `
       <button class="menu-button" aria-controls="navigation" aria-expanded="false" aria-label="Toggle navigation"><svg><use href="#menu"/></svg></button>
     </div>
 `;
-$("footer").innerHTML = `<div class="wrap"><a class="brand" href="${base}"><img src="${base}mark.svg" width="26" height="26" alt="">Local Models</a><span>December 2026 · Synthetic benchmarks</span><a class="text-link" href="https://github.com/MichaelWDanko/models">GitHub repository <svg><use href="#external"/></svg></a></div>`;
+$("footer").innerHTML = `<div class="wrap"><a class="brand" href="${base}"><img src="${base}mark.svg" width="26" height="26" alt="">Local Models</a><span>December 2026 · Synthetic benchmarks</span><a class="text-link" href="https://michaelwdanko.com/">More from Michael W. Danko <svg aria-hidden="true"><use href="#external"/></svg></a><a class="text-link" href="https://github.com/MichaelWDanko/models">GitHub repository <svg><use href="#external"/></svg></a></div>`;
 
 const toggle=$(".menu-button");
 function menu(open) {
