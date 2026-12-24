@@ -62,7 +62,7 @@ export const models = [
 
 // Docs/Results/06-Hardware.md and Docs/Hardware/M1-Pro-32GB.md.
 // Only M1 Pro was measured. M5 scenarios hold Muse outcomes fixed across
-// 92 trials and 53 shortlist reviews. Studio prices are US list prices, 512 GB.
+// 92 trials and 53 shortlist reviews.
 const fortyCore = {
   label: "M5 Max", gpu: 40, bandwidth: 614,
   median: 10.17, p95: 57.22, within: [18, 61, 73, 88, 89],
@@ -71,27 +71,27 @@ const fortyCore = {
 
 export const hardware = [
   {
-    id: "m1", label: "M1 Pro", memory: 32, price: 0, gpu: 14, bandwidth: 200,
+    id: "m1", label: "M1 Pro", memory: 32, gpu: 14, bandwidth: 200,
     median: 47.92, p95: 340.35, within: [0, 17, 19, 54, 73],
     reviewMedian: 15.14, reviewWithin: [0, 26, 47, 47, 47],
-    note: "Keep the existing Mac for supervised work. It already ran Muse with a 152,096-token prompt in a direct test."
+    note: "Muse completed 89 of 92 trials correctly on this MacBook Pro. Of those, 19 finished within 30 seconds. All 53 shortlists were accurate on the first attempt."
   },
   {
-    id: "36", label: "M5 Max", memory: 36, price: 2499, gpu: 32, bandwidth: 460,
+    id: "36", label: "M5 Max", memory: 36, gpu: 32, bandwidth: 460,
     median: 13.33, p95: 75.05, within: [17, 52, 69, 81, 89],
     reviewMedian: 4.50, reviewWithin: [33, 47, 47, 53, 53],
-    note: "Test this tier first for a dedicated single-model host. The estimate scales both processing rates by memory bandwidth."
+    note: "This projection assumes that input and output speeds scale with memory bandwidth. At 460 GB/s, both rates are about 75% of those used for the 40-core GPU."
   },
   {
-    ...fortyCore, id: "48", memory: 48, price: 3099,
-    note: "The least expensive 40-core GPU option. Consider it if the 36 GB model misses a response time you need."
+    ...fortyCore, id: "48", memory: 48,
+    note: "Both GPU core count and memory bandwidth differ from the 36 GB configuration. The projection cannot isolate the effect of memory capacity on speed."
   },
   {
-    ...fortyCore, id: "64", memory: 64, price: 3499,
-    note: "The extra $400 buys more room for larger models or concurrent work. The Muse timing estimate stays the same."
+    ...fortyCore, id: "64", memory: 64,
+    note: "Community benchmarks on a 64 GB M5 Max supplied the rates for all three 40-core projections. They used short prompts and an earlier version of Muse."
   },
   {
-    ...fortyCore, id: "128", memory: 128, price: 5099,
-    note: "Consider this tier for a larger model such as GPT-OSS 120B. Its accuracy on these tasks remains untested."
+    ...fortyCore, id: "128", memory: 128,
+    note: "The projection uses the same Muse workload and processing rates as the 48 and 64 GB configurations. How a larger model would perform on these tasks remains unknown."
   }
 ];

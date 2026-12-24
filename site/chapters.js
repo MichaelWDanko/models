@@ -173,38 +173,38 @@ export const chapters = [
     decision: "Start Muse at 65,536 context tokens and 1,536 generated tokens per request. Increase context when the history needs it. Check for actual truncation before raising the output limit."
   },
   {
-    title: "Hardware value",
-    question: "Which M5 Max upgrade would earn its price?",
-    takeaway: "Faster processing could make Muse practical for more interactive tasks. The study found no evidence that buying more memory alone would improve its decisions.",
-    rationale: "Buying a faster GPU can shorten the wait for the same answer. Extra memory could allow a different model or a second assistant to run. Holding the model and its decisions fixed isolates the first benefit. Counting every request, including retries, shows how much of the wait a faster machine might actually remove.",
-    method: "Only the M1 Pro ran these workloads. The M5 Max scenarios replace the time spent processing new input and generating output using community rates for an earlier Muse model. They preserve the measured answers, failed attempts, time outside the model and cache history unless stated otherwise.",
+    title: "Hardware projections",
+    question: "How much sooner could Muse finish the same work?",
+    takeaway: "The median task took 47.92 seconds on the M1 Pro. The projected median on the M5 Max ranges from 10.17 to 13.33 seconds. The projections assume Muse gives exactly the same answers.",
+    rationale: "A single task can involve several model requests, tool calls and retries. Faster inference shortens the time Muse spends reading and writing, but the agent still waits for tools. Timing each step separately lets us estimate how much sooner the whole task could finish.",
+    method: "The M1 Pro ran all 92 trials and 53 shortlist reviews. For the M5 Max projections, we recalculated the time to process new input and generate output using community measurements for an earlier Muse model. We kept failed attempts, cache hits and time outside the model fixed unless stated otherwise.",
     findings: [
       {
         label: "More correct results in time",
-        text: "Muse completed 19 of 92 trials correctly in 30 seconds on the M1 Pro. The projections suggest 69 on the 36 GB Studio and 73 on the 40-core GPU models. The final score stays at 89 of 92 throughout."
+        text: "Muse completed 19 of 92 trials correctly within 30 seconds on the M1 Pro. We project 69 on the M5 Max with a 32-core GPU and 73 with a 40-core GPU. Without a deadline, the score stays at 89 of 92 by design."
       },
       {
-        label: "What the premium buys",
-        text: "At the study’s US reference prices, moving from 36 GB to 48 GB cost $600 and raised the GPU count from 32 to 40 cores. The 64 GB and 128 GB options added $400 and $1,600 over the preceding tier, respectively, with the same GPU and memory bandwidth."
+        label: "Why three projections match",
+        text: "The 48, 64 and 128 GB configurations share a 40-core GPU and 614 GB/s of memory bandwidth. We used the same processing rates for all three. More memory could accommodate a larger model or a second workload, neither of which this projection tests."
       },
       {
-        label: "The value of a warm chat",
-        text: "In the 40-core scenario, the median Muse shortlist took 3.43 seconds with a warm chat and 34.31 seconds on a fresh opening. Losing cache reuse across the workload could erase the benefit of the faster machine."
+        label: "Why reusing the prompt matters",
+        text: "For the 40-core GPU, we project a median of 3.43 seconds for a shortlist in an existing chat and 34.31 seconds in a new one. If Muse had to process the entire prompt every time, the projected median across all 53 batches would exceed the measured M1 Pro median."
       }
     ],
     limit: "No M5 Max ran the study. The 36 GB estimate scales rates by the ratio of memory bandwidths. The community benchmarks used short inputs, so these estimates do not apply to very long conversations.",
     table: {
-      caption: "Muse shortlist sensitivity across 53 batches. Only the first row is measured. The last two rows change assumptions for the 40-core GPU.",
+      caption: "Time to the first Muse shortlist across 53 batches. Only the first row is measured. The last two projections change the assumptions for the 40-core GPU.",
       columns: ["Time source", "Median", "Ready in 5 s", "Ready in 60 s"],
       rows: [
         ["M1 Pro measured", "15.14 s", "0/53", "47/53"],
-        ["M5 Max 36 GB", "4.50 s", "33/53", "53/53"],
-        ["M5 Max 48–128 GB", "3.54 s", "45/53", "53/53"],
+        ["M5 Max 36 GB projected", "4.50 s", "33/53", "53/53"],
+        ["M5 Max 48–128 GB projected", "3.54 s", "45/53", "53/53"],
         ["Half the rates", "6.40 s", "7/53", "47/53"],
         ["No cache reuse", "34.09 s", "0/53", "53/53"]
       ]
     },
-    decision: "Keep the M1 Pro for now. For a dedicated host, test 36 GB first and compare 48 GB if speed matters. Choose more memory only when a specific model or concurrent workload needs it."
+    decision: "To check these projections on another machine, repeat the same tasks with the same model. Time new and ongoing chats separately, and score each answer again to check accuracy."
   },
   {
     title: "Workday tests",

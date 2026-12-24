@@ -7,7 +7,6 @@ const $ = selector => document.querySelector(selector);
 const $$ = selector => [...document.querySelectorAll(selector)];
 const icon = name => '<svg aria-hidden="true"><use href="#'+name+'"/></svg>';
 const count = n => n.toLocaleString("en-US");
-const price = n => "$" + count(n);
 const decimal = n => n.toFixed(2);
 const pct = (n,d) => (100*n/d).toFixed(1) + "%";
 const num = i => String(i).padStart(2,"0");
@@ -101,39 +100,39 @@ function chapter(n) {
     <h3 tabindex="-1">${c.question}</h3>
     <p class="lead">${c.takeaway}</p>
     <h4>Why this approach?</h4><p>${c.rationale}</p>
-    <h4>How we tested it</h4><p>${c.method}</p>
+    <h4>${n===6?"How we estimated task times":"How we tested it"}</h4><p>${c.method}</p>
     ${table(c.table)}
     ${c.findings.map(f=>`<h4>${f.label}</h4><p>${f.text}</p>`).join("")}
     ${n===5?extraCaps:""}
     <h4>Limits of the evidence</h4><p>${c.limit}</p>
-    <div class="decision"><h4>Decision</h4><p>${c.decision}</p></div>
+    <div class="decision"><h4>${n===6?"How to verify the projections":"Decision"}</h4><p>${c.decision}</p></div>
     <p class="caption">${u.calls ? count(u.calls)+" local model requests · "+count(u.fresh+u.generated)+" fresh input and generated tokens." : "This phase reused the measured results and required no additional inference."} <a href="#tokens">Token breakdown</a></p>
     <div class="pager">
       <a class="text-link" href="${n===1?'#models':'#phase-'+(n-1)}"><span class="back">${icon('right')}</span>${n===1?'Models':'Previous phase'}</a>
-      <a class="button" href="${n===7?'#hardware':'#phase-'+(n+1)}">${n===7?'Compare Macs':'Next phase'}${icon('right')}</a>
+      <a class="button" href="${n===7?'#hardware':'#phase-'+(n+1)}">${n===7?'Compare times':'Next phase'}${icon('right')}</a>
     </div>`;
 }
 chapter(1);
 
-$(".machines").innerHTML = hardware.map((m,i)=>`
-  <button aria-pressed="${i===1}" data-machine="${m.id}">
-    <small>${i===0?"Measured":"Projected"}</small>
+const baseline = hardware[0];
+$(".machines").innerHTML = hardware.map(m=>`
+  <button aria-pressed="${m===baseline}" data-machine="${m.id}">
+    <small>${m===baseline?"Measured":"Projected"}</small>
     <b>${m.label}</b> <span>${m.memory} GB</span>
-    <strong>${i?price(m.price):"Keep · $0"}</strong>
+    <strong>${decimal(m.median)}s</strong>
   </button>`).join("");
 function choose(m) {
-  const ref=hardware[0];
-  const row=(label,value,description)=>`<div><dt>${label}</dt><dd>${value}</dd><small>${description}</small></div>`;
+  const row=(label,format)=>`<div><dt>${label}</dt><dd>${format(m)}</dd>${m===baseline?"":`<small>${baseline.label} · ${format(baseline)}</small>`}</div>`;
   $("#machine").innerHTML=`
-    <div><div class="small">${m===ref?"Measured on this Mac":"Projected · Muse low"}</div>
+    <div><div class="small">${m===baseline?"Measured":"Projected"} · Muse low</div>
       <h3>${m.label} · ${m.memory} GB</h3>
       <p>${m.note}</p><p class="caption">${m.gpu} GPU cores · ${m.bandwidth} GB/s bandwidth</p></div>
-    <dl>${row("Median task",decimal(m.median)+"s","M1 Pro · 47.92s")}
-      ${row("Median shortlist",decimal(m.reviewMedian)+"s","M1 Pro · 15.14s")}
-      ${row("Correct by 30s",m.within[2]+"/92","M1 Pro · 19/92")}
-      ${row("Ready for review by 5s",m.reviewWithin[0]+"/53","M1 Pro · 0/53")}</dl>`;
+    <dl>${row("Median task",h=>decimal(h.median)+"s")}
+      ${row("Median shortlist",h=>decimal(h.reviewMedian)+"s")}
+      ${row("Correct by 30s",h=>h.within[2]+"/92")}
+      ${row("Ready for review by 5s",h=>h.reviewWithin[0]+"/53")}</dl>`;
 }
-choose(hardware[1]);
+choose(baseline);
 $(".machines").addEventListener("click",e=>{
   const b=e.target.closest('button');
   if (!b) return;

@@ -33,6 +33,9 @@ async function check(browser, width) {
   await page.goto(url);
   await ready();
   await fits();
+  assert.match(await text("#overview .scope"), /Apple M1 Pro.*10-core CPU.*14-core GPU.*32 GB.*other hardware are projections/);
+  const purchaseCopy = /\$\s*\d|\b(?:prices?|pricing|buy|buying|purchase|upgrade|premium|keep the (?:M1 Pro|existing Mac))\b/i;
+  assert.doesNotMatch(await text("main"), purchaseCopy);
   assert.equal(await page.locator("#navigation [aria-current]").getAttribute("href"), "#overview");
   assert(await page.evaluate(() => {
     const ids = Array.from(document.querySelectorAll("[id]"), e=>e.id);
@@ -65,22 +68,32 @@ async function check(browser, width) {
     await page.waitForSelector('#chapter-links a[aria-current][href="#phase-'+phase+'"]', {state:"attached"});
     assert.match(await text("#chapter"), /Why this approach\?/);
     assert.match(await text("#chapter"), /Limits of the evidence/);
+    assert.doesNotMatch(await text("#chapter"), purchaseCopy);
     if (phase === 5) {
       await page.click("#chapter summary");
       assert.match(await text("#chapter details"), /3,538 reasoning/);
+    }
+    if (phase === 6) {
+      assert.match(await text("#chapter"), /M1 Pro measured/);
+      assert.match(await text("#chapter"), /M5 Max 36 GB projected/);
     }
     await fits();
   }
   await page.click(".pager .button");
   await page.waitForURL("**/#hardware");
+  assert.equal(await page.getAttribute('.machines [aria-pressed="true"]',"data-machine"),"m1");
   for (const [id,seconds] of [["m1","47.92"],["36","13.33"],["48","10.17"],["64","10.17"],["128","10.17"]]) {
     await page.click('[data-machine="'+id+'"]');
+    assert.equal(await text('.machines [aria-pressed="true"] strong'),seconds+"s");
+    assert.doesNotMatch(await text("#hardware"), purchaseCopy);
     assert.equal(await text("#machine dl div:first-child dd"),seconds+"s");
     assert.match(await text("#machine .small"),id==="m1" ? /Measured/ : /Projected/);
+    if (id !== "m1") assert.match(await text("#machine dl"), /M1 Pro · 47\.92s/);
     await fits();
   }
   await navigate("methodology");
   assert.match(await text(".methods"),/GPT-6.3 Astra/);
+  assert.match(await text(".methods"),/8 performance cores and 2 efficiency cores/);
   await navigate("tokens");
   for (const n of ["3,899,470","7,603,365","83,736,986","5,749","3,511","41,342"]) {
     assert((await text("#tokens")).includes(n), "Missing count "+n);

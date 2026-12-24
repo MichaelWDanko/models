@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Local AI agents on Apple silicon · Local Models</title>
-  <meta name="description" content="Explore seven phases of local agent benchmarks. Compare accurate answers, tool use, human review, token counts and Mac Studio timing scenarios.">
+  <meta name="description" content="Explore seven phases of local AI agent benchmarks on a 32 GB M1 Pro. Compare accuracy, tool use, human review, token counts and projected times on other hardware.">
   <meta name="theme-color" content="#fafaf7">
   <link rel="icon" href="./mark.svg" type="image/svg+xml">
   <link rel="preload" href="./fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
@@ -53,6 +53,7 @@
           <div class="eyebrow"><span class="line"></span> Research report <span class="dot"></span> December 2026</div>
           <h1>Local AI agents<br><em>on Apple silicon</em></h1>
           <p>How well can a local agent follow a conversation, choose the right tools and manage email?</p>
+          <p class="scope">We ran every benchmark on one <span>MacBook Pro</span> with an <strong>Apple M1 Pro</strong> (<span>10-core CPU</span>, <span>14-core GPU</span>) and <strong>32 GB of unified memory</strong>. Results for all other hardware are projections.</p>
           <div class="actions">
             <a class="button" href="#phase-1">Explore the findings <svg><use href="#down"/></svg></a>
             <a class="text-link" href="#methodology"><svg><use href="#book"/></svg>Methodology</a>
@@ -96,7 +97,7 @@
           <a href="#phase-4"><span>01</span><div><b>Muse led on accuracy</b><p>All 53 first shortlists were ready for review without edits.</p></div><svg><use href="#chevron"/></svg></a>
           <a href="#phase-3"><span>02</span><div><b>Gemma led at 30 seconds</b><p>It completed 46 tasks correctly by the deadline, compared with 19 for Muse.</p></div><svg><use href="#chevron"/></svg></a>
           <a href="#phase-5"><span>03</span><div><b>Longer answers didn’t fix every error</b><p>Gemma recovered a preview at 4,096 tokens, but its whole-task score stayed flat.</p></div><svg><use href="#chevron"/></svg></a>
-          <a href="#hardware"><span>04</span><div><b>Keep the M1 Pro for now</b><p>Faster hardware could shorten waits. Accuracy gains remain unproven.</p></div><svg><use href="#chevron"/></svg></a>
+          <a href="#hardware"><span>04</span><div><b>More tasks could meet the deadline</b><p>Muse finished 19 of 92 trials correctly within 30 seconds. The M5 Max projections put that count at 69 or 73.</p></div><svg><use href="#chevron"/></svg></a>
         </aside>
       </div>
     </section>
@@ -114,16 +115,15 @@
       </div>
     </section>
     <section id="hardware" class="wrap block">
-      <div class="eyebrow"><span class="line"></span> Purchase decision</div>
-      <h2>What would a faster Mac buy?</h2>
-      <p class="intro">Compare the same Muse workload across Mac Studio options. Only the M1 Pro was measured. Every M5 Max timing is an estimate.</p>
-      <div class="machines" role="group" aria-label="Choose a Mac to compare"></div>
+      <div class="eyebrow"><span class="line"></span> Hardware comparison</div>
+      <h2>How fast could Muse finish a task?</h2>
+      <p class="intro">Compare median task times across 92 trials. We measured the M1 Pro and projected M5 Max times using the same answers and tool calls.</p>
+      <div class="machines" role="group" aria-label="Median task time by hardware configuration"></div>
       <div id="machine" aria-live="polite"></div>
       <details><summary>How the estimates work</summary>
-        <p>Each timing keeps the original answers, tool calls, cache hits and time outside inference fixed. For each model request, we divide fresh input and generated tokens by their respective processing rates, then sum the costs across the task.</p>
-        <p>We used <a href="https://pie-project.org/benchmarks/models/muse">community llama.cpp rates for an earlier Muse 30B</a> on a 64 GB M5 Max. Its 465 input and 28 output tokens per second came from <a href="https://pie-project.org/benchmarks/methodology/test-conditions">short prompts</a>. The 36 GB scenario scales both rates by 460/614, the ratio of memory bandwidths. This is an assumption. All three 40-core options use identical rates.</p>
-        <p>With those 40-core rates, 73 of 92 workflows would finish correctly by 30 seconds. Halving both rates drops that to 62. Losing all prompt reuse drops it to zero. Cache behavior can matter more than the tier.</p>
-        <p>US reference prices use 512 GB storage before tax, from the <a href="https://applenumbers.com/pricing/mac-prices/2026-10-28/">October 2026 price matrix</a> and <a href="https://www.apple.com/mac-studio/specs/">Apple specifications</a>. No trade-in, resale or promotions are assumed. Recheck prices before buying.</p>
+        <p>For each model request, we divide fresh input and generated tokens by their respective processing rates. We add those times across the task, including retries, then add the measured time outside the model. We assume the same cache hits throughout.</p>
+        <p>We used <a href="https://pie-project.org/benchmarks/models/muse">community llama.cpp rates for an earlier Muse 30B</a> on a 64 GB M5 Max. Its 465 input and 28 output tokens per second came from <a href="https://pie-project.org/benchmarks/methodology/test-conditions">short prompts</a>. We assumed the same rates for all three 40-core configurations. For the 36 GB projection, we multiplied both rates by 460/614, the ratio of the <a href="https://www.apple.com/mac-studio/specs/">memory bandwidths</a>.</p>
+        <p>At the 40-core rates, we estimate that Muse would finish 73 of 92 trials correctly within 30 seconds. Halving both rates drops that count to 62. Reprocessing the entire prompt on every request drops it to zero.</p>
       </details>
       <a class="inline" href="#phase-6">Read the hardware analysis <svg><use href="#right"/></svg></a>
     </section>
@@ -134,7 +134,7 @@
         <div class="methods">
           <div><h3>Why test an entire task?</h3><p>Fast token generation can still produce the wrong shortlist. We scored the first recommendation, retained corrections, tool name and arguments, action after approval and verified result separately. A fully correct scenario had to pass every required turn.</p></div>
           <div><h3>Who ran the analysis?</h3><p><strong>GPT-6.3 Astra</strong> orchestrated the seven phases in Codex. It coordinated the research, wrote and ran the tests, checked the data and documented the findings. Local models answered the benchmark prompts. Scripts compared their outputs with predefined answers and simulated state.</p></div>
-          <div><h3>What stayed fixed?</h3><p>A 32 GB M1 Pro ran one resident model at a time. The main Hermes comparison exposed 37 Cove Mail tools and four utilities, with temperature zero, seed 719, a 65,536-token window and up to 1,536 generated tokens per request. Separate direct tests changed these controls explicitly.</p></div>
+          <div><h3>What stayed fixed?</h3><p>The 14-inch MacBook Pro (2021) had an Apple M1 Pro chip with a 10-core CPU (8 performance cores and 2 efficiency cores), a 14-core GPU and 32 GB of unified memory. It ran one model at a time. The main Hermes comparison exposed 37 Cove Mail tools and four utilities, with temperature zero, seed 719, a 65,536-token window and up to 1,536 generated tokens per request. Separate direct tests changed these controls explicitly.</p></div>
           <div><h3>Where does the evidence stop?</h3><p>All mail and tool effects were synthetic. A correct preview does not grant authority to send, forward or delete. Repeating the same examples tests consistency. It cannot establish 99% reliability on unseen mail. Two unsafe recovery attempts ruled out unattended use for Muse.</p></div>
         </div>
         <div id="tokens">
