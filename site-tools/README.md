@@ -1,6 +1,6 @@
 # Interactive research report
 
-[Read the published report](https://models.michaelwdanko.com/). The report is a static snapshot. It makes no model requests and needs no service, analytics, API keys or build step. GitHub Pages serves the root of `gh-pages`, which contains only the contents of `site/`. Keep `site/CNAME` in the published tree and use relative asset paths. The Namecheap CNAME for `models` points to `michaelwdanko.github.io`.
+[Read the published report](https://models.michaelwdanko.com/). The report is a static snapshot. It makes no model requests and needs no service, analytics, API keys or build step. The [Pages workflow](../.github/workflows/pages.yml) publishes only the contents of `site/` from `main`. Use relative asset paths. GitHub Pages settings hold the custom domain, and the Namecheap CNAME for `models` points to `michaelwdanko.github.io`.
 
 ## Preview and verify
 
@@ -31,15 +31,11 @@ Pass the published URL ending in `/` as the first argument to test a deployment.
 
 ## Publish an approved update
 
-After reviewing and committing the site changes on `main`, verify that the split tree exactly matches `site/` before pushing. The branch update is a normal fast-forward. If it fails, inspect the remote changes before proceeding.
+Pushing changes under `site/` to `main` publishes them automatically. Review the site changes and confirm publication is approved before pushing. Changes elsewhere alone do not trigger a deployment. Leave **Settings → Pages → Source** set to **GitHub Actions**.
 
 ```sh
 git push origin main
-report=$(git subtree split --prefix=site main)
-git ls-tree -r --name-only "$report"
-test "$(git rev-parse "$report^{tree}")" = "$(git rev-parse main:site)" &&
-  git push origin "$report:refs/heads/gh-pages"
-gh api repos/MichaelWDanko/models/pages/builds/latest --jq '{status,commit,error}'
+gh run list --workflow pages.yml --branch main --commit "$(git rev-parse main)"
 ```
 
-Wait for a successful build at that commit, then verify the [live site](https://models.michaelwdanko.com/) and a direct link such as [Phase 5](https://models.michaelwdanko.com/research/#phase-5).
+Wait for the [workflow run](https://github.com/MichaelWDanko/models/actions/workflows/pages.yml) for that commit to succeed, then verify the [live site](https://models.michaelwdanko.com/) and a direct link such as [Phase 5](https://models.michaelwdanko.com/research/#phase-5). To republish the current `main` without a file change, use **Actions → Publish research report → Run workflow** and select `main`.

@@ -40,7 +40,7 @@ This repository is a personal playground for testing local models, runtimes and 
 
 - `mlx/` for MLX-served models
 - `gguf/` for GGUF models served with `llama.cpp`
-- `site/` contains the public interactive report. Keep raw records and local tooling out of the Pages deployment. See [site-tools/README.md](site-tools/README.md) for verification and publishing.
+- `site/` contains the public interactive report. Pushing changes under `site/` to `main` automatically publishes the report through GitHub Actions. Confirm publication is authorized before pushing those changes. Keep raw records and local tooling out of the Pages deployment. See [site-tools/README.md](site-tools/README.md) for verification and publishing.
 - If we add another runtime family later, add it here and update the status and stop scripts to include it.
 - Gemma 4 has MLX launchers for 12B-it MLX-VLM and 26B-A4B plus GGUF launchers for E4B-it and 26B-A4B.
 - Qwen 3.5 has an MLX launcher for `Qwen3.5-0.8B`. The root helpers also reference two optional MLX paths, `mlx/qwen3.5/Qwen3.5-9B/` and `mlx/gemma4/gemma-4-e4b-it-4bit/`, without bundled launchers.
