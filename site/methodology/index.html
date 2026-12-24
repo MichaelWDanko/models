@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Methodology · Local Models</title>
+  <meta name="description" content="Explore seven phases of local AI agent benchmarks on a 32 GB M1 Pro. Compare accuracy, tool use, human review, token counts and projected times on other hardware.">
+  <meta name="theme-color" content="#fafaf7">
+  <link rel="icon" href="../mark.svg" type="image/svg+xml">
+  <link rel="preload" href="../fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../style.css">
+  <script type="module" src="./tokens.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header></header>
+  <noscript>This interactive study requires JavaScript. Enable it to view the tables and seven chapters.</noscript>
+  <main id="main">
+    <section id="methodology" class="paper">
+      <div class="wrap block">
+        <h1>How the study worked</h1>
+        <div id="study-tools">
+          <p><strong>GPT-6.3 Astra</strong> ran the study in Codex on a 2021 MacBook Pro with an M1 Pro and 32 GB of unified memory. <a href="https://hermesagent.com/">Hermes Agent</a> managed the conversations with each local model. We used <a href="https://covemail.ai/">Cove Mail</a>’s tool definitions to simulate searches, moves and other actions on synthetic email.</p>
+          <details>
+            <summary>Hardware and model settings</summary>
+            <p>The M1 Pro had a 10-core CPU (8 performance cores and 2 efficiency cores) and a 14-core GPU. We ran one model at a time using llama.cpp or oMLX.</p>
+            <p>In the main comparison, each model had 37 mail tools and four utilities, a 65,536-token context window and a limit of 1,536 generated tokens per request. We set temperature to zero and the seed to 719. Separate tests varied these settings.</p>
+            <p><a href="https://github.com/MichaelWDanko/models/blob/main/Docs/Methodology.md#what-counts-as-correct">Scoring rules on GitHub</a></p>
+          </details>
+        </div>
+        <div id="task-timing">
+          <h2>Scoring a complete task</h2>
+          <p>Each model tried 46 tasks twice. Python scripts checked every turn, from selecting the right messages to waiting for approval and verifying the result. One wrong step cost the whole trial.</p>
+          <p>We added up response times across turns, including tool calls and retries. We excluded startup and pauses between turns. Muse passed <strong>89 of 92</strong> trials overall, but only <strong>19</strong> within 30 seconds. <a href="../comparison/">Changing the deadline</a> keeps all 92 trials in the score.</p>
+        </div>
+        <div id="workday">
+          <h2>Two hours of everyday use</h2>
+          <p>We kept Gemma running for two hours to see how quickly it could return to email after interruptions. We alternated mail searches, long reports and real breaks. In five fresh Hermes chats, we asked “Greet me with only the word Hello” three times each.</p>
+          <p id="prefill">Before Gemma could say “Hello” in a fresh chat, it processed 4,763 input tokens from the instructions, tool definitions and prompt. This step is called <strong>prefill</strong>. The first reply took <strong>29.39–30.65 seconds</strong> to appear. With earlier input cached, repeats took <strong>1.14–1.36 seconds</strong>. These waits include work beyond prefill and exclude launching Hermes.</p>
+          <p>All 36 read-only mail tasks finished within 15 seconds. The median was 6.92 seconds. <a href="../research/#phase-7">See the workday results</a>.</p>
+        </div>
+        <div id="tokens">
+          <h2>Token usage</h2>
+          <p>Codex recorded <strong>3,899,470 tokens</strong> over 48 hours and 2 minutes of research, excluding work on this site. We counted the local models’ tokens separately.</p>
+          <div id="token-report"></div>
+        </div>
+        <a class="inline" href="../">Back to overview <svg class="back"><use href="#right"/></svg></a>
+      </div>
+    </section>
+  </main>
+  <footer></footer>
+</body>
+</html>

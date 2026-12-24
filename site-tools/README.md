@@ -10,7 +10,7 @@ From the project root, start a loopback preview.
 python3 -B -m http.server 18647 --bind 127.0.0.1 --directory site
 ```
 
-Open [the local report](http://127.0.0.1:18647/) or run the browser checks in a second terminal. With Playwright, matching Chromium and WebKit installed, the checks cover rankings, deadlines, all seven phases, hardware projections, token counts and mobile navigation. For an isolated installation, use a temporary directory.
+Open [the local report](http://127.0.0.1:18647/) or run the browser checks in a second terminal. With Playwright, matching Chromium and WebKit installed, the checks cover all five pages, links from the original single-page report, rankings, deadlines, all seven phases, hardware projections, token counts and mobile navigation. For an isolated installation, use a temporary directory.
 
 ```sh
 qa=$(mktemp -d)
@@ -23,8 +23,9 @@ Pass the published URL ending in `/` as the first argument to test a deployment.
 
 ## Update the evidence
 
-- Review the seven chapter summaries in `site/chapters.js` against the study’s phase reports. Keep measured results separate from hardware scenarios. Update the study overview, dates and methodology in `site/index.html` and the Phase 5 output comparison in `site/report.js` together.
+- Review the seven chapter summaries in `site/chapters.js` against the study’s phase reports. Keep measured results separate from hardware scenarios. Keep the overview in `site/index.html`, the methodology in `site/methodology/index.html` and the Phase 5 output comparison in `site/research/phases.js` in sync. The shared navigation lives in `site/report.js`.
 - Check `site/metrics.js` against the Phase 3 primary scorecard and Phase 6 hardware calculations. The 92 trials repeat 46 situations. The review comparison uses a separate denominator of 53.
+- The report extends the original shared 40-core estimate with separate [Pie llama.cpp rates](https://pie-project.org/benchmarks/models/muse) for Muse-Glimmer-30B. Use 465 input and 28 output tokens per second for 64 GB, and 541 and 29.4 for 128 GB. Scale the 64 GB rates by 460/614 for 36 GB. For each request, divide fresh input and generated output by their respective rates. Sum by trial, including retries and measured time outside model calls, and round to milliseconds before computing medians and deadlines. Keep the original outcomes and cache hits. The half-rate and no-cache examples use the 64 GB baseline.
 - The public `site/usage.js` contains aggregate counts only. On the original study machine, `python3 -B site-tools/token_totals.py` validates them against the completed local blocks and workday control. Use `--root` to select another copy of those study directories and `--write` to regenerate the file after verification. The raw records are deliberately outside the repository. Keep the separate Codex goal counter out of the local totals.
 - The fonts are the Latin variable faces from Fontsource DM Sans and Newsreader. Keep their SIL Open Font License files with the fonts.
 
@@ -41,4 +42,4 @@ test "$(git rev-parse "$report^{tree}")" = "$(git rev-parse main:site)" &&
 gh api repos/MichaelWDanko/models/pages/builds/latest --jq '{status,commit,error}'
 ```
 
-Wait for a successful build at that commit, then verify the [live site](https://michaelwdanko.github.io/models/) and a direct link such as [Phase 5](https://michaelwdanko.github.io/models/#phase-5).
+Wait for a successful build at that commit, then verify the [live site](https://michaelwdanko.github.io/models/) and a direct link such as [Phase 5](https://michaelwdanko.github.io/models/research/#phase-5).

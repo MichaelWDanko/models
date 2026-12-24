@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Models · Local Models</title>
+  <meta name="description" content="Explore seven phases of local AI agent benchmarks on a 32 GB M1 Pro. Compare accuracy, tool use, human review, token counts and projected times on other hardware.">
+  <meta name="theme-color" content="#fafaf7">
+  <link rel="icon" href="../mark.svg" type="image/svg+xml">
+  <link rel="preload" href="../fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../style.css">
+  <script type="module" src="./rankings.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header></header>
+  <noscript>This interactive study requires JavaScript. Enable it to view the tables and seven chapters.</noscript>
+  <main id="main">
+    <section class="wrap block" id="models">
+      <div class="model-layout">
+        <div>
+          <div class="row">
+            <h1>Model comparison</h1>
+            <div class="segmented" id="metrics" role="group" aria-label="Rank models by">
+              <button data-mode="accuracy" aria-pressed="true">Accuracy</button>
+              <button data-mode="time" aria-pressed="false">Speed</button>
+              <button data-mode="risk" aria-pressed="false">Safety</button>
+            </div>
+          </div>
+          <p class="sub" id="metric-description"></p>
+          <div class="plot-top">
+            <span class="small">Model &amp; runtime</span>
+            <label class="select-wrap">Task deadline <select id="deadline" aria-describedby="metric-description">
+              <option value="-1">No limit</option><option value="0">5 seconds</option><option value="1">15 seconds</option><option value="2">30 seconds</option><option value="3">60 seconds</option><option value="4">120 seconds</option>
+            </select></label>
+            <span id="axis" class="small" hidden></span>
+          </div>
+          <div id="rankings" aria-live="polite"></div>
+          <p id="model-caption" class="caption"></p>
+        </div>
+        <aside>
+          <h2>Key findings</h2>
+          <a href="../research/#phase-4"><div><b>Muse led on shortlists</b><p>All 53 first shortlists were ready for review without edits.</p></div><svg aria-hidden="true"><use href="#chevron"/></svg></a>
+          <a href="../research/#phase-3"><div><b>Gemma led at 30 seconds</b><p>Gemma finished 46 of 92 trials correctly in time. Muse finished 19.</p></div><svg aria-hidden="true"><use href="#chevron"/></svg></a>
+          <a href="../research/#phase-5"><div><b>Longer answers had limits</b><p>At 4,096 tokens, Gemma fixed one preview but its overall score stayed flat.</p></div><svg aria-hidden="true"><use href="#chevron"/></svg></a>
+          <a href="../hardware/"><div><b>Faster hardware could help</b><p>We project that Muse could finish 69 or 73 trials correctly in 30 seconds on an M5 Max, up from 19 on the M1 Pro.</p></div><svg aria-hidden="true"><use href="#chevron"/></svg></a>
+        </aside>
+      </div>
+    </section>
+  </main>
+  <footer></footer>
+</body>
+</html>

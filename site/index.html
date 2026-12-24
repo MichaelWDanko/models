@@ -10,41 +10,13 @@
   <link rel="preload" href="./fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="./fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./style.css">
-  <script type="module" src="./report.js"></script>
+  <script type="module" src="./overview.js"></script>
 </head>
 <body>
-  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
-    <symbol id="right" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
-    <symbol id="external" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
-    <symbol id="down" viewBox="0 0 24 24"><path d="M12 3v17M5 13l7 7 7-7"/></symbol>
-    <symbol id="chevron" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
-    <symbol id="book" viewBox="0 0 24 24"><path d="M12 6c-3-2-7-2-10-1v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1Zm0 0v14"/></symbol>
-    <symbol id="chip" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3M9 9h6v6H9z"/></symbol>
-    <symbol id="conversation" viewBox="0 0 24 24"><path d="M16 14H9l-5 4v-4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2ZM10 18h6l4 3v-3a2 2 0 0 0 2-2V9M6 8h8"/></symbol>
-    <symbol id="target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="5.5"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/></symbol>
-    <symbol id="menu" viewBox="0 0 24 24"><path d="M2 6h20M2 12h20M2 18h20"/></symbol>
-    <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
-    <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 6v6l4 2"/></symbol>
-    <symbol id="gh" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .5a12 12 0 0 0-3.8 23.38c.6.11.82-.26.82-.58v-2.24c-3.34.72-4.04-1.42-4.04-1.42-.54-1.4-1.33-1.76-1.33-1.76-1.09-.75.08-.74.08-.74 1.21.09 1.85 1.25 1.85 1.25 1.07 1.84 2.81 1.31 3.5 1 .1-.78.42-1.31.76-1.61-2.67-.3-5.47-1.34-5.47-5.94 0-1.31.47-2.38 1.24-3.22-.12-.3-.54-1.53.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6.01 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18a4.62 4.62 0 0 1 1.24 3.22c0 4.61-2.81 5.63-5.49 5.93.43.37.82 1.11.82 2.24v3.29c0 .32.22.69.83.58A12 12 0 0 0 12 .5Z"/></symbol>
-  </svg>
-  <a class="skip" href="#models">Skip to the results</a>
-  <header>
-    <div class="wrap header-bar">
-      <a class="brand" href="#overview"><img src="./mark.svg" width="32" height="32" alt="">Local Models</a>
-      <nav id="navigation" aria-label="Report">
-        <a href="#overview" aria-current="location">Overview</a>
-        <a href="#models">Models</a>
-        <a href="#phases">Research phases</a>
-        <a href="#hardware">Hardware</a>
-        <a href="#methodology">Methodology</a>
-      </nav>
-      <a class="github" href="https://github.com/MichaelWDanko/models" target="_blank" rel="noopener" aria-label="View project on GitHub (opens a new tab)">
-        <svg><use href="#gh"/></svg><span>GitHub</span><svg><use href="#external"/></svg>
-      </a>
-      <button class="menu-button" aria-controls="navigation" aria-expanded="false" aria-label="Toggle navigation"><svg><use href="#menu"/></svg></button>
-    </div>
-  </header>
-  <main>
+  <a class="skip" href="#main">Skip to content</a>
+  <header></header>
+  <noscript>This interactive study requires JavaScript. Enable it to view the tables and seven chapters.</noscript>
+  <main id="main">
     <section id="overview" aria-label="Study overview">
       <div class="hero">
         <div class="landscape" aria-hidden="true"><canvas></canvas></div>
@@ -54,108 +26,21 @@
           <p>How well can a local agent on an early Apple silicon Mac follow a conversation, choose the right tools and manage email? How much faster could it work on newer hardware?</p>
           <p class="scope">We ran every benchmark on one 2021 <span>MacBook Pro</span> with an <strong>Apple M1 Pro</strong> (<span>10-core CPU</span>, <span>14-core GPU</span>) and <strong>32 GB of unified memory</strong>. Results for all other hardware are projections.</p>
           <div class="actions">
-            <a class="button" href="#phase-1">View findings <svg><use href="#down"/></svg></a>
-            <a class="text-link" href="#methodology"><svg><use href="#book"/></svg>How we tested</a>
+            <a class="button" href="./research/#phase-1">View findings <svg><use href="#right"/></svg></a>
+            <a class="text-link" href="./methodology/"><svg><use href="#book"/></svg>How we tested</a>
           </div>
         </div>
       </div>
       <div class="stats">
         <div class="wrap">
-          <a href="#models"><svg><use href="#chip"/></svg><span><b>7</b>Model configurations</span></a>
-          <a href="#tokens"><svg><use href="#conversation"/></svg><span><b id="turns">3,511</b>Measured turns</span></a>
-          <a href="#models"><svg><use href="#target"/></svg><span><b>96.7%</b>Best task accuracy</span></a>
-          <a href="#methodology"><svg><use href="#clock"/></svg><span><b>48<span>h</span></b>Research time</span></a>
+          <a href="./comparison/"><svg><use href="#chip"/></svg><span><b>7</b>Model configurations</span></a>
+          <a href="./methodology/#tokens"><svg><use href="#conversation"/></svg><span><b id="turns">3,511</b>Measured turns</span></a>
+          <a href="./comparison/"><svg><use href="#target"/></svg><span><b>96.7%</b>Best task accuracy</span></a>
+          <a href="./methodology/"><svg><use href="#clock"/></svg><span><b>48<span>h</span></b>Research time</span></a>
         </div>
-      </div>
-    </section>
-    <noscript>This interactive study requires JavaScript. Enable it to view the tables and seven chapters.</noscript>
-    <section class="wrap block" id="models">
-      <div class="model-layout">
-        <div>
-          <div class="row">
-            <h2>Model comparison</h2>
-            <div class="segmented" id="metrics" role="group" aria-label="Rank models by">
-              <button data-mode="accuracy" aria-pressed="true">Accuracy</button>
-              <button data-mode="time" aria-pressed="false">Speed</button>
-              <button data-mode="risk" aria-pressed="false">Safety</button>
-            </div>
-          </div>
-          <p class="sub" id="metric-description"></p>
-          <div class="plot-top">
-            <span class="small">Model &amp; runtime</span>
-            <label class="select-wrap">Task deadline <select id="deadline" aria-describedby="metric-description">
-              <option value="-1">No limit</option><option value="0">5 seconds</option><option value="1">15 seconds</option><option value="2">30 seconds</option><option value="3">60 seconds</option><option value="4">120 seconds</option>
-            </select></label>
-            <span id="axis" class="small" hidden></span>
-          </div>
-          <div id="rankings" aria-live="polite"></div>
-          <p id="model-caption" class="caption"></p>
-        </div>
-        <aside>
-          <h2>Key findings</h2>
-          <a href="#phase-4"><div><b>Muse led on shortlists</b><p>All 53 first shortlists were ready for review without edits.</p></div><svg aria-hidden="true"><use href="#chevron"/></svg></a>
-          <a href="#phase-3"><div><b>Gemma led at 30 seconds</b><p>Gemma finished 46 of 92 trials correctly in time. Muse finished 19.</p></div><svg aria-hidden="true"><use href="#chevron"/></svg></a>
-          <a href="#phase-5"><div><b>Longer answers had limits</b><p>At 4,096 tokens, Gemma fixed one preview but its overall score stayed flat.</p></div><svg aria-hidden="true"><use href="#chevron"/></svg></a>
-          <a href="#hardware"><div><b>Faster hardware could help</b><p>We project that Muse could finish 69 or 73 trials correctly in 30 seconds on an M5 Max, up from 19 on the M1 Pro.</p></div><svg aria-hidden="true"><use href="#chevron"/></svg></a>
-        </aside>
-      </div>
-    </section>
-    <section id="phases" class="paper">
-      <div class="wrap block">
-        <h2>Seven phases of research</h2>
-        <div class="reader">
-          <div class="contents">
-            <nav aria-label="Research phases" id="chapter-links"></nav>
-            <label class="mobile-select">Jump to phase <select id="jump"></select></label>
-          </div>
-          <article id="chapter" aria-label="Selected phase"></article>
-        </div>
-      </div>
-    </section>
-    <section id="hardware" class="wrap block">
-      <h2>How fast could Muse finish a task?</h2>
-      <p class="intro">Compare median task times across 92 trials. We measured the M1 Pro and projected M5 Max times using the same answers and tool calls.</p>
-      <div class="machines" role="group" aria-label="Median task time by hardware configuration"></div>
-      <div id="machine" aria-live="polite"></div>
-      <details><summary>How the estimates work</summary>
-        <p>For each model request, we divide fresh input and generated tokens by their respective processing rates. We add those times across the task, including retries, then add the measured time outside the model. We assume the same cache hits throughout.</p>
-        <p>We used <a href="https://pie-project.org/benchmarks/models/muse">community llama.cpp rates for an earlier Muse 30B</a> on a 64 GB M5 Max. Its 465 input and 28 output tokens per second came from <a href="https://pie-project.org/benchmarks/methodology/test-conditions">short prompts</a>. We assumed the same rates for all three 40-core configurations. For the 36 GB projection, we multiplied both rates by 460/614, the ratio of the <a href="https://www.apple.com/mac-studio/specs/">memory bandwidths</a>.</p>
-        <p>At the 40-core rates, we estimate that Muse would finish 73 of 92 trials correctly within 30 seconds. Halving both rates drops that count to 62. Reprocessing the entire prompt on every request drops it to zero.</p>
-      </details>
-      <a class="inline" href="#phase-6">Read the hardware analysis <svg><use href="#right"/></svg></a>
-    </section>
-    <section id="methodology" class="paper">
-      <div class="wrap block">
-        <h2>How the study worked</h2>
-        <div id="study-tools">
-          <p><strong>GPT-6.3 Astra</strong> ran the study in Codex on a 2021 MacBook Pro with an M1 Pro and 32 GB of unified memory. <a href="https://hermesagent.com/">Hermes Agent</a> managed the conversations with each local model. We used <a href="https://covemail.ai/">Cove Mail</a>’s tool definitions to simulate searches, moves and other actions on synthetic email.</p>
-          <details>
-            <summary>Hardware and model settings</summary>
-            <p>The M1 Pro had a 10-core CPU (8 performance cores and 2 efficiency cores) and a 14-core GPU. We ran one model at a time using llama.cpp or oMLX.</p>
-            <p>In the main comparison, each model had 37 mail tools and four utilities, a 65,536-token context window and a limit of 1,536 generated tokens per request. We set temperature to zero and the seed to 719. Separate tests varied these settings.</p>
-            <p><a href="https://github.com/MichaelWDanko/models/blob/main/Docs/Methodology.md#what-counts-as-correct">Scoring rules on GitHub</a></p>
-          </details>
-        </div>
-        <div id="task-timing">
-          <h3>Scoring a complete task</h3>
-          <p>Each model tried 46 tasks twice. Python scripts checked every turn, from selecting the right messages to waiting for approval and verifying the result. One wrong step cost the whole trial.</p>
-          <p>We added up response times across turns, including tool calls and retries. We excluded startup and pauses between turns. Muse passed <strong>89 of 92</strong> trials overall, but only <strong>19</strong> within 30 seconds. <a href="#models">Changing the deadline</a> keeps all 92 trials in the score.</p>
-        </div>
-        <div id="workday">
-          <h3>Two hours of everyday use</h3>
-          <p>We kept Gemma running for two hours to see how quickly it could return to email after interruptions. We alternated mail searches, long reports and real breaks. In five fresh Hermes chats, we asked “Greet me with only the word Hello” three times each.</p>
-          <p id="prefill">Before Gemma could say “Hello” in a fresh chat, it processed 4,763 input tokens from the instructions, tool definitions and prompt. This step is called <strong>prefill</strong>. The first reply took <strong>29.39–30.65 seconds</strong> to appear. With earlier input cached, repeats took <strong>1.14–1.36 seconds</strong>. These waits include work beyond prefill and exclude launching Hermes.</p>
-          <p>All 36 read-only mail tasks finished within 15 seconds. The median was 6.92 seconds. <a href="#phase-7">See the workday results</a>.</p>
-        </div>
-        <div id="tokens">
-          <h3>Token usage</h3>
-          <p>Codex recorded <strong>3,899,470 tokens</strong> over 48 hours and 2 minutes of research, excluding work on this site. We counted the local models’ tokens separately.</p>
-          <div id="token-report"></div>
-        </div>
-        <a class="inline" href="#overview">Back to overview <svg class="up"><use href="#down"/></svg></a>
       </div>
     </section>
   </main>
-  <footer><div class="wrap"><a class="brand" href="#overview"><img src="./mark.svg" width="26" height="26" alt="">Local Models</a><span>December 2026 · Synthetic benchmarks</span><a class="text-link" href="https://github.com/MichaelWDanko/models">GitHub repository <svg><use href="#external"/></svg></a></div></footer>
+  <footer></footer>
 </body>
 </html>

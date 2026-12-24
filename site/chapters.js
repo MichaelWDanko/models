@@ -180,8 +180,8 @@ export const chapters = [
   {
     title: "Hardware projections",
     question: "How much sooner could Muse finish the same work?",
-    takeaway: "The median task took 47.92 seconds on the M1 Pro. The projected median on the M5 Max ranges from 10.17 to 13.33 seconds. The projections assume Muse gives exactly the same answers.",
-    rationale: "A single task can involve several model requests, tool calls and retries. Faster inference shortens the time Muse spends reading and writing, but the agent still waits for tools. Timing each step separately lets us estimate how much sooner the whole task could finish.",
+    takeaway: "The median task took 47.92 seconds on the M1 Pro. The projected median on the M5 Max ranges from 9.62 to 13.33 seconds. The projections assume Muse gives exactly the same answers.",
+    rationale: "Muse led on accuracy with 89 of 92 trials correct. But at 30 seconds, Gemma led Muse by 46 to 19. Public benchmarks for an earlier version of Muse gave us a way to ask a narrower question. How often could our most accurate model meet the deadline if it produced the same answers faster?",
     method: "The M1 Pro ran all 92 trials and 53 shortlist reviews. For the M5 Max projections, we recalculated the time to process new input and generate output using community measurements for an earlier Muse model. We kept failed attempts, cache hits and time outside the model fixed unless stated otherwise.",
     findings: [
       {
@@ -189,22 +189,23 @@ export const chapters = [
         text: "Muse completed 19 of 92 trials correctly within 30 seconds on the M1 Pro. We project 69 on the M5 Max with a 32-core GPU and 73 with a 40-core GPU. Without a deadline, the score stays at 89 of 92 by design."
       },
       {
-        label: "Why three projections match",
-        text: "The 48, 64 and 128 GB configurations share a 40-core GPU and 614 GB/s of memory bandwidth. We used the same processing rates for all three. More memory could accommodate a larger model or a second workload, neither of which this projection tests."
+        label: "What extra memory could change",
+        text: "Both Macs have a 40-core GPU and 614 GB/s of memory bandwidth. Using each Mac’s published speeds gives a projected median of 10.17 seconds on 64 GB and 9.62 seconds on 128 GB. We can’t attribute that gap to memory alone. The extra 64 GB could give other apps more room while Muse runs."
       },
       {
         label: "Why reusing the prompt matters",
-        text: "For the 40-core GPU, we project a median of 3.43 seconds for a shortlist in an existing chat and 34.31 seconds in a new one. If Muse had to process the entire prompt every time, the projected median across all 53 batches would exceed the measured M1 Pro median."
+        text: "On the 64 GB M5 Max, we project a median of 3.43 seconds for a shortlist in an existing chat and 34.31 seconds in a new one. If Muse had to process the entire prompt every time, the projected median across all 53 batches would exceed the measured M1 Pro median."
       }
     ],
     limit: "No M5 Max ran the study. The 36 GB estimate scales rates by the ratio of memory bandwidths. The community benchmarks used short inputs, so these estimates do not apply to very long conversations.",
     table: {
-      caption: "Time to the first Muse shortlist across 53 batches. Only the first row is measured. The last two projections change the assumptions for the 40-core GPU.",
+      caption: "Time to the first Muse shortlist across 53 batches. Only the first row is measured. The last two projections change the assumptions for the 64 GB Mac.",
       columns: ["Time source", "Median", "Ready in 5 s", "Ready in 60 s"],
       rows: [
         ["M1 Pro measured", "15.14 s", "0/53", "47/53"],
         ["M5 Max 36 GB projected", "4.50 s", "33/53", "53/53"],
-        ["M5 Max 48–128 GB projected", "3.54 s", "45/53", "53/53"],
+        ["M5 Max 64 GB projected", "3.54 s", "45/53", "53/53"],
+        ["M5 Max 128 GB projected", "3.37 s", "45/53", "53/53"],
         ["Half the rates", "6.40 s", "7/53", "47/53"],
         ["No cache reuse", "34.09 s", "0/53", "53/53"]
       ]

@@ -63,12 +63,6 @@ export const models = [
 // Docs/Results/06-Hardware.md and Docs/Hardware/M1-Pro-32GB.md.
 // Only M1 Pro was measured. M5 scenarios hold Muse outcomes fixed across
 // 92 trials and 53 shortlist reviews.
-const fortyCore = {
-  label: "M5 Max", gpu: 40, bandwidth: 614,
-  median: 10.17, p95: 57.22, within: [18, 61, 73, 88, 89],
-  reviewMedian: 3.54, reviewWithin: [45, 47, 47, 53, 53]
-};
-
 export const hardware = [
   {
     id: "m1", label: "M1 Pro", memory: 32, gpu: 14, bandwidth: 200,
@@ -80,18 +74,18 @@ export const hardware = [
     id: "36", label: "M5 Max", memory: 36, gpu: 32, bandwidth: 460,
     median: 13.33, p95: 75.05, within: [17, 52, 69, 81, 89],
     reviewMedian: 4.50, reviewWithin: [33, 47, 47, 53, 53],
-    note: "This projection assumes that input and output speeds scale with memory bandwidth. At 460 GB/s, both rates are about 75% of those used for the 40-core GPU."
+    note: "We scaled the 64 GB Mac’s rates by memory bandwidth. At 460 GB/s, the 36 GB Mac has about 75% of its bandwidth. How closely actual speeds follow that ratio is uncertain."
   },
   {
-    ...fortyCore, id: "48", memory: 48,
-    note: "Both GPU core count and memory bandwidth differ from the 36 GB configuration. The projection cannot isolate the effect of memory capacity on speed."
+    id: "64", label: "M5 Max", memory: 64, gpu: 40, bandwidth: 614,
+    median: 10.17, p95: 57.22, within: [18, 61, 73, 88, 89],
+    reviewMedian: 3.54, reviewWithin: [45, 47, 47, 53, 53],
+    note: "Pie measured how fast an earlier version of Muse read and wrote tokens on this Mac. Using those rates, we estimate that 73 of Muse’s 89 correct answers would arrive within 30 seconds, up from 19 on the M1 Pro."
   },
   {
-    ...fortyCore, id: "64", memory: 64,
-    note: "Community benchmarks on a 64 GB M5 Max supplied the rates for all three 40-core projections. They used short prompts and an earlier version of Muse."
-  },
-  {
-    ...fortyCore, id: "128", memory: 128,
-    note: "The projection uses the same Muse workload and processing rates as the 48 and 64 GB configurations. How a larger model would perform on these tasks remains unknown."
+    id: "128", label: "M5 Max", memory: 128, gpu: 40, bandwidth: 614,
+    median: 9.62, p95: 51.97, within: [18, 63, 73, 89, 89],
+    reviewMedian: 3.37, reviewWithin: [45, 47, 49, 53, 53],
+    note: "Even if Muse runs at a similar speed on both Macs, the extra 64 GB could leave more memory for macOS and other apps while Muse is running. We didn’t test multitasking on either Mac."
   }
 ];
