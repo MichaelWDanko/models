@@ -264,15 +264,16 @@ export const chapters = [
   {
     title: "Workday tests",
     question: "How well does an agent hold up during a workday?",
-    takeaway: "In a three-hour test, Muse took over four minutes to answer the first request in each new chat. Later turns took a median of 12.41 seconds. When two assistants shared Muse, the median wait rose to just over four minutes per turn.",
-    rationaleTitle: "What happens when I come back to email?",
-    rationale: "The hardware projections assumed the model could reuse as much earlier input as it did in my tests. Would I still get a quick reply after switching to a report, taking a break or letting another assistant use the same model? I went back to my M1 Pro to find out.",
+    takeaway: "After an interruption, Gemma 4 finished each of nine email searches in under 13 seconds in the repeat test. In a separate test, Muse followed my revisions and made only the three changes I approved, even with ten minutes between requests.",
+    rationaleTitle: "Why run different tests?",
+    rationale: "In earlier tests, Gemma got more answers right within 30 seconds. Muse took longer to reply but did a better job of following a conversation. That led me to two questions about everyday use. Could I get a quick answer from Gemma after switching tasks? Could I come back to Muse after a break without repeating myself?",
     method: [
-      "I kept Gemma running for two hours, alternating read-only email tasks with short questions, long reports and breaks. I also timed the same one-word greeting three times in each of five new chats.",
-      "In a separate three-hour test, I gave Muse a request every ten minutes. It handled all 18 turns correctly, including three approved changes. I then tested two assistants sharing one copy of Muse, each with its own simulated email account."
+      "This wasn’t a head-to-head comparison. For that, I’d need to give both models the same tasks on the same schedule and judge them by the same criteria.",
+      "I ran Gemma 4 for two hours on each of two days. I alternated email searches with short questions, long reports and breaks, then timed how quickly the agent got back to email. The Gemma results below come from the second run.",
+      "Over three hours, I sent Muse a request every ten minutes across two chats. I checked whether it kept track of my revisions within each chat and acted only on the emails I approved."
     ],
-    tableTitle: "When two assistants shared one model",
-    tableIntro: "I ran the same two conversations twice, switching which assistant went first. Both kept their accounts separate across all 28 turns, but only eight turns finished within a minute.",
+    tableTitle: "When two assistants shared Muse",
+    tableIntro: "In a separate test, I gave each assistant its own simulated email account. I ran the same two conversations twice, switching which assistant went first. Both kept their accounts separate across all 28 turns, but only eight turns finished within a minute.",
     table: {
       caption: "The total includes time waiting in line for the model. Each median describes the turns in that row. One account allowed the archive and the other denied it.",
       columns: ["Account", "Turns passed", "Median in queue", "Median total"],
@@ -285,11 +286,15 @@ export const chapters = [
     findings: [
       {
         label: "Even “Hello” took longer in a new chat",
-        text: "I asked Gemma to “Greet me with only the word Hello” in each chat. The first reply took 29.39–30.65 seconds. When Gemma could reuse earlier input, the same request took 1.14–1.36 seconds."
+        text: "I asked Gemma to “Greet me with only the word Hello” three times in each of five new chats. The first reply took 29.39–30.65 seconds. When Gemma could reuse earlier input, the same request took 1.14–1.36 seconds."
       },
       {
         label: "Gemma finished all 36 email lookups within 15 seconds",
         text: "Gemma passed all 89 read-only checks. For the email tasks, the median wait was 3.72 seconds for the first tool call, 6.76 seconds for a visible answer and 6.92 seconds for completion. I measured all three from the moment I submitted the request."
+      },
+      {
+        label: "Muse handled all 18 requests correctly",
+        text: "In the three-hour test, the first request in each new chat took over four minutes. The other 16 requests took a median of 12.41 seconds. Muse revised all three email lists correctly and made each approved change on the first attempt."
       },
       {
         label: "What if the confirmation never arrives?",
@@ -303,7 +308,7 @@ export const chapters = [
         "With two assistants sharing Muse, the model reused 58.8% of input tokens. In the single fixed conversation from Phase 5, it reused 87.0%. The conversation histories also differed, so these figures can’t isolate the effect of switching between assistants."
       ]
     },
-    limit: "Gemma and Muse handled different tasks in the two timed sessions. The shared server handled one request at a time. Repeating two short conversations can’t establish all-day reliability, rule out every way data might cross accounts or predict how a live email provider would handle a failure.",
+    limit: "The shared server handled one request at a time. Repeating two short conversations can’t establish all-day reliability, rule out every way data might cross accounts or predict how a live email provider would handle a failure.",
     decisionTitle: "What I’d check before retrying",
     decision: "I’d keep approval in place for email changes. If a confirmation went missing, I’d check the inbox before trying again. For two assistants sharing a Mac, I’d stagger demanding requests and measure how long each one waits."
   }
